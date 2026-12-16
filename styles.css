@@ -131,7 +131,14 @@ button { font: inherit; color: inherit; }
 .illo {
   display: block; border-radius: 24px; overflow: hidden;
   aspect-ratio: 520 / 280;
+  transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), filter .3s ease, box-shadow .3s ease;
 }
+/* Service cards link to the matching filter in Recent edits */
+.service-link { display: block; color: inherit; text-decoration: none; border-radius: 24px; }
+.service-link:focus-visible { outline: 3px solid var(--red); outline-offset: 6px; }
+.service-link:hover .illo, .service-link:focus-visible .illo { transform: scale(1.04); box-shadow: 0 24px 44px -24px rgba(22, 26, 46, .5); }
+.service-list:has(.service-link:hover) .service-link:not(:hover) .illo,
+.service-list:has(.service-link:focus-visible) .service-link:not(:focus-visible) .illo { filter: brightness(.86); }
 .illo-long { background: #e8f0fb; }
 .illo-short { background: #fdeceb; }
 .illo svg { display: block; width: 100%; height: 100%; }

@@ -43,17 +43,15 @@
     }
   };
 
-  /* Hero buttons: a little burst, then go to the section */
-  document.querySelectorAll("[data-confetti]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      if (reduceMotion) return;
+  /* In-page links (nav, hero buttons): smooth scroll straight away, every time,
+     even when the address already ends in that section's name */
+  document.querySelectorAll('a[href^="#"]:not(.service-link)').forEach((link) => {
+    const target = link.getAttribute("href").length > 1 && document.querySelector(link.getAttribute("href"));
+    if (!target) return;
+    link.addEventListener("click", (e) => {
       e.preventDefault();
-      burst(btn);
-      const target = document.querySelector(btn.getAttribute("href"));
-      setTimeout(() => {
-        if (target) target.scrollIntoView({ behavior: "smooth" });
-        history.replaceState(null, "", btn.getAttribute("href"));
-      }, 380);
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      history.replaceState(null, "", link.getAttribute("href"));
     });
   });
 
@@ -86,6 +84,17 @@
         b.setAttribute("aria-pressed", String(on));
       });
       items.forEach((item) => { item.hidden = cat !== "all" && item.dataset.cat !== cat; });
+    });
+  });
+
+  /* Service cards: hovering pops the card (CSS); clicking jumps to Recent edits
+     with that filter on */
+  document.querySelectorAll(".service-link").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      document.querySelector(`.filter[data-filter="${link.dataset.show}"]`).click();
+      document.getElementById("work").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      history.replaceState(null, "", "#work");
     });
   });
 
@@ -247,7 +256,7 @@
         lines[lines.length - 1].push(words[i]);
       });
       p.textContent = "";
-      const CHARS_PER_SECOND = 20; // roughly how fast people read
+      const CHARS_PER_SECOND = 28; // a brisk reading pace
       let delay = 0;
       lines.forEach((line, i) => {
         const text = line.join(" ");
