@@ -1,0 +1,475 @@
+(() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cursorCtl = { pause() {}, resume() {} }; // filled in by the custom cursor below
+
+  /* Confetti: small paper pieces that burst out around an element */
+  const CONFETTI_COLORS = ["#e5232e", "#ffc42e", "#161a2e", "#6fd3a8", "#ffffff"];
+  const burst = (el, { count = 26, power = 1 } = {}) => {
+    if (reduceMotion) return;
+    const r = el.getBoundingClientRect();
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement("span");
+      piece.className = "confetti-piece";
+      const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      piece.style.background = color;
+      if (color === "#ffffff") piece.style.boxShadow = "0 0 0 1px #dfe1e7";
+      const size = 5 + Math.random() * 6;
+      piece.style.width = `${size}px`;
+      piece.style.height = `${size * (Math.random() < 0.5 ? 1.6 : 0.6)}px`;
+      if (Math.random() < 0.3) piece.style.borderRadius = "50%";
+      // start somewhere along the button's edge
+      const sx = r.left + Math.random() * r.width;
+      const sy = r.top + Math.random() * r.height;
+      piece.style.left = `${sx}px`;
+      piece.style.top = `${sy}px`;
+      document.body.appendChild(piece);
+
+      const angle = Math.atan2(sy - (r.top + r.height / 2), sx - (r.left + r.width / 2)) + (Math.random() - 0.5) * 1.2;
+      const speed = (60 + Math.random() * 90) * power;
+      const dx = Math.cos(angle) * speed;
+      const dy = Math.sin(angle) * speed - 30 * power;
+      const spin = (Math.random() - 0.5) * 720;
+      const fall = 50 * power;
+      const frames = [];
+      for (let f = 0; f <= 10; f++) {
+        const t = f / 10;
+        frames.push({
+          transform: `translate(${dx * t}px, ${dy * t + fall * t * t}px) rotate(${spin * t}deg)`,
+          opacity: t < 0.65 ? 1 : 1 - (t - 0.65) / 0.35,
+        });
+      }
+      piece.animate(frames, { duration: 750 + Math.random() * 450 * power, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" })
+        .finished.then(() => piece.remove());
+    }
+  };
+
+  /* Hero buttons: a little burst, then go to the section */
+  document.querySelectorAll("[data-confetti]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      if (reduceMotion) return;
+      e.preventDefault();
+      burst(btn);
+      const target = document.querySelector(btn.getAttribute("href"));
+      setTimeout(() => {
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+        history.replaceState(null, "", btn.getAttribute("href"));
+      }, 380);
+    });
+  });
+
+  /* Header border once the page scrolls */
+  const header = document.querySelector(".site-header");
+  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  /* Mobile menu */
+  const toggle = document.querySelector(".menu-toggle");
+  const nav = document.getElementById("site-nav");
+  const setMenu = (open) => {
+    toggle.setAttribute("aria-expanded", String(open));
+    nav.classList.toggle("is-open", open);
+  };
+  toggle.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
+  nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
+  /* Work filters */
+  const filters = document.querySelectorAll(".filter");
+  const items = document.querySelectorAll(".work-item");
+  filters.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cat = btn.dataset.filter;
+      filters.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      items.forEach((item) => { item.hidden = cat !== "all" && item.dataset.cat !== cat; });
+    });
+  });
+
+  /* Video player */
+  const player = document.getElementById("player");
+  const frame = player.querySelector(".player-frame");
+  const title = document.getElementById("player-title");
+  let lastTrigger = null;
+
+  // Inside an embedding frame (like a claude.ai artifact) YouTube players are blocked,
+  // so the thumbnails stay plain links to YouTube there.
+  const canEmbed = window.self === window.top;
+  document.querySelectorAll("[data-video]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      if (!canEmbed) return;
+      e.preventDefault();
+      lastTrigger = btn;
+      title.textContent = btn.dataset.title;
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.video}?autoplay=1&rel=0`;
+      iframe.title = btn.dataset.title;
+      iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      iframe.allowFullscreen = true;
+      frame.replaceChildren(iframe);
+      player.showModal();
+      cursorCtl.pause();
+    });
+  });
+  const closePlayer = () => player.open && player.close();
+  player.querySelector("[data-close]").addEventListener("click", closePlayer);
+  player.addEventListener("click", (e) => { if (e.target === player) closePlayer(); });
+  player.addEventListener("close", () => {
+    cursorCtl.resume();
+    frame.replaceChildren();
+    if (lastTrigger) lastTrigger.focus();
+  });
+
+  /* Channels strip: endless drift, pauses on hover, arrows skip one channel */
+  const marqueeWrap = document.querySelector("[data-marquee]");
+  if (marqueeWrap) {
+    const track = marqueeWrap.querySelector(".marquee-track");
+    const list = track.querySelector(".client-list");
+    const copy = list.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    copy.querySelectorAll("a").forEach((a) => a.setAttribute("tabindex", "-1"));
+    track.appendChild(copy);
+
+    const SPEED = reduceMotion ? 0 : 45; // px per second
+    let offset = 0;
+    let paused = false;
+    let nudge = null; // { from, to, start, duration }
+    let last = performance.now();
+    const loopWidth = () => list.getBoundingClientRect().width;
+    const wrap = (v) => { const w = loopWidth(); return ((v % w) + w) % w; };
+
+    const tick = (now) => {
+      const dt = Math.min(now - last, 64) / 1000;
+      last = now;
+      if (nudge) {
+        const t = Math.min((now - nudge.start) / nudge.duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        offset = nudge.from + (nudge.to - nudge.from) * eased;
+        if (t === 1) { offset = wrap(offset); nudge = null; }
+      } else if (!paused) {
+        offset = wrap(offset + SPEED * dt);
+      }
+      track.style.transform = `translateX(${-wrap(offset)}px)`;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    const setPaused = (v) => { paused = v; };
+    marqueeWrap.addEventListener("mouseenter", () => setPaused(true));
+    marqueeWrap.addEventListener("mouseleave", () => {
+      setPaused(false);
+      marqueeWrap.classList.remove("near-prev", "near-next");
+    });
+    marqueeWrap.addEventListener("focusin", () => setPaused(true));
+    marqueeWrap.addEventListener("focusout", (e) => {
+      if (!marqueeWrap.contains(e.relatedTarget)) setPaused(false);
+    });
+
+    // Show an arrow at half strength when the pointer is near that edge
+    marqueeWrap.addEventListener("mousemove", (e) => {
+      const r = marqueeWrap.getBoundingClientRect();
+      const zone = Math.max(140, r.width * 0.16);
+      marqueeWrap.classList.toggle("near-prev", e.clientX - r.left < zone);
+      marqueeWrap.classList.toggle("near-next", r.right - e.clientX < zone);
+    });
+
+    marqueeWrap.querySelectorAll(".marquee-arrow").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const step = list.querySelector("li").getBoundingClientRect().width;
+        const from = nudge ? nudge.to : offset;
+        nudge = { from, to: from + step * Number(btn.dataset.dir), start: performance.now(), duration: reduceMotion ? 1 : 480 };
+      });
+    });
+  }
+
+  /* Stats: every digit is a reel that rolls up to its value, all at the same time */
+  const statsBox = document.querySelector(".stats");
+  const statEls = [...document.querySelectorAll("[data-count]")];
+  if (statsBox && !reduceMotion && "IntersectionObserver" in window) {
+    statEls.forEach((el) => {
+      const value = el.dataset.count;
+      const suffix = el.dataset.suffix || "";
+      el.setAttribute("aria-label", value + suffix);
+      el.textContent = "";
+      [...value].forEach((d) => {
+        const digit = document.createElement("span");
+        digit.className = "digit";
+        digit.setAttribute("aria-hidden", "true");
+        const reel = document.createElement("span");
+        reel.className = "digit-reel";
+        for (let n = 0; n <= 9; n++) {
+          const s = document.createElement("span");
+          s.textContent = n;
+          reel.appendChild(s);
+        }
+        reel.dataset.target = d;
+        digit.appendChild(reel);
+        el.appendChild(digit);
+      });
+      if (suffix) {
+        const s = document.createElement("span");
+        s.setAttribute("aria-hidden", "true");
+        s.textContent = suffix;
+        el.appendChild(s);
+      }
+    });
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      statsBox.querySelectorAll(".digit-reel").forEach((reel) => {
+        reel.style.transform = `translateY(-${reel.dataset.target * 10}%)`;
+      });
+    }, { threshold: 0.5 });
+    io.observe(statsBox);
+  }
+
+  /* Reviews: split each quote into visual lines so the highlighter can run line by line */
+  const quoteTexts = [...document.querySelectorAll(".quote blockquote p")];
+  quoteTexts.forEach((p) => { p.dataset.text = p.textContent; });
+  const splitLines = () => {
+    quoteTexts.forEach((p) => {
+      const words = p.dataset.text.split(" ");
+      p.textContent = "";
+      const spans = words.map((w, i) => {
+        const span = document.createElement("span");
+        span.textContent = w;
+        p.appendChild(span);
+        if (i < words.length - 1) p.appendChild(document.createTextNode(" "));
+        return span;
+      });
+      const lines = [];
+      let top = null;
+      spans.forEach((span, i) => {
+        if (span.offsetTop !== top) { lines.push([]); top = span.offsetTop; }
+        lines[lines.length - 1].push(words[i]);
+      });
+      p.textContent = "";
+      const CHARS_PER_SECOND = 20; // roughly how fast people read
+      let delay = 0;
+      lines.forEach((line, i) => {
+        const text = line.join(" ");
+        const dur = text.length / CHARS_PER_SECOND;
+        const span = document.createElement("span");
+        span.className = "hl-line";
+        span.textContent = text;
+        span.style.setProperty("--hl-delay", `${delay.toFixed(2)}s`);
+        span.style.setProperty("--hl-dur", `${Math.max(dur, 0.25).toFixed(2)}s`);
+        delay += Math.max(dur, 0.25);
+        p.appendChild(span);
+        if (i < lines.length - 1) p.appendChild(document.createTextNode(" "));
+      });
+    });
+  };
+  /* Clicking "Read the full review" keeps that review popped and fully highlighted
+     for when the visitor comes back; moving to anything else clears it. */
+  const quotes = [...document.querySelectorAll(".quote")];
+  quotes.forEach((q) => {
+    q.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
+      quotes.forEach((other) => other.classList.toggle("is-read", other === q));
+      a.blur();
+    }));
+  });
+  document.addEventListener("mouseover", (e) => {
+    const read = document.querySelector(".quote.is-read");
+    if (read && !read.contains(e.target)) read.classList.remove("is-read");
+  });
+
+  if (quoteTexts.length) {
+    const run = () => splitLines();
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(run);
+    let resizeTimer;
+    let lastWidth = window.innerWidth;
+    window.addEventListener("resize", () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(run, 150);
+    });
+  }
+
+  /* Contact form: sent in the background through Web3Forms (web3forms.com),
+     which forwards each brief to Aditya's inbox. Until a key is set, or if sending
+     fails, it falls back to the visitor's own email app. */
+  const WEB3FORMS_KEY = "a6da705f-d522-44d0-90ce-e131da7c1ca7";
+  const MY_EMAIL = "adityathosar59@gmail.com";
+  const form = document.getElementById("contact-form");
+  const errorBox = document.getElementById("form-error");
+  const note = document.getElementById("form-note");
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const submitLabel = submitBtn.textContent;
+  const showNote = (html, sent) => {
+    note.innerHTML = html;
+    note.classList.toggle("is-sent", sent);
+    note.hidden = false;
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const required = [...form.querySelectorAll("[required]")];
+    const channel = form.elements.channel;
+    let firstBad = null;
+    required.concat(channel).forEach((field) => {
+      const bad = !field.checkValidity();
+      field.setAttribute("aria-invalid", String(bad));
+      if (bad && !firstBad) firstBad = field;
+    });
+    if (firstBad) {
+      const label = form.querySelector(`label[for="${firstBad.id}"]`).childNodes[0].textContent.trim();
+      errorBox.textContent = firstBad.validity.valueMissing
+        ? `Add ${label.toLowerCase()} so I can reply.`
+        : `Check ${label.toLowerCase()}: it doesn’t look like a valid ${firstBad.type === "email" ? "email address" : "link"}.`;
+      errorBox.hidden = false;
+      note.hidden = true;
+      firstBad.focus();
+      return;
+    }
+    errorBox.hidden = true;
+
+    const data = new FormData(form);
+    const needs = data.getAll("need");
+    const name = data.get("name").trim();
+    const subject = `Video editing brief from ${name}`;
+    const body = [
+      `Name: ${name}`,
+      `Email: ${data.get("email")}`,
+      data.get("channel") ? `Channel: ${data.get("channel")}` : null,
+      needs.length ? `I need: ${needs.join(", ")}` : null,
+      "",
+      data.get("about"),
+    ].filter((line) => line !== null).join("\n");
+    const mailto = `mailto:${MY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    // No key yet, or shown inside another site's frame (like claude.ai) where sending
+    // is blocked: open the visitor's email app instead
+    if (WEB3FORMS_KEY.startsWith("YOUR_") || !canEmbed) {
+      burst(submitBtn, { count: 80, power: 1.9 });
+      showNote(`Your email app should open with your brief filled in. If it doesn’t, send the details to <a href="mailto:${MY_EMAIL}">${MY_EMAIL}</a>.`, false);
+      setTimeout(() => { window.location.href = mailto; }, reduceMotion ? 0 : 750);
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+    note.hidden = true;
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject,
+          from_name: "Portfolio website",
+          name,
+          email: data.get("email"),
+          channel: data.get("channel") || "Not given",
+          needs: needs.length ? needs.join(", ") : "Not chosen",
+          message: data.get("about"),
+          botcheck: form.elements.botcheck.checked,
+        }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.success) throw new Error(result.message || res.status);
+      burst(submitBtn, { count: 80, power: 1.9 });
+      form.reset();
+      const first = name.split(" ")[0].replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+      showNote(`Thanks, ${first}! Your brief is in my inbox. I’ll reply within a day.`, true);
+    } catch (err) {
+      errorBox.innerHTML = `Your brief didn’t send. Try again, or <a href="${mailto}">email it to me</a> at ${MY_EMAIL}.`;
+      errorBox.hidden = false;
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = submitLabel;
+    }
+  });
+  form.addEventListener("input", (e) => {
+    if (e.target.getAttribute("aria-invalid") === "true" && e.target.checkValidity()) {
+      e.target.setAttribute("aria-invalid", "false");
+    }
+  });
+
+  /* Footer year */
+  const year = document.querySelector("[data-year]");
+  if (year) year.textContent = new Date().getFullYear();
+
+  /* Hand-drawn cursor with "line boil": the outline is redrawn through three
+     slightly different noise filters ~8 times a second, like old hand-drawn animation. */
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (finePointer && !reduceMotion) {
+    const el = document.createElement("div");
+    el.className = "cursor";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `
+      <svg class="cursor-inner" width="44" height="44" viewBox="0 0 44 44" overflow="visible">
+        <defs>
+          ${[3, 11, 27].map((seed, i) => `
+          <filter id="boil-${i}" x="-25%" y="-25%" width="150%" height="150%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="${seed}" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>`).join("")}
+        </defs>
+        <g class="cur-shape cur-arrow">
+          <path d="M5 4 L5.6 29 L12 22.6 L17 33.4 L21.6 31.2 L16.6 20.6 L25.6 20.2 Z"
+                fill="#ffc42e" stroke="#161a2e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M8.4 11 L8.8 21" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        </g>
+        <g class="cur-shape cur-hand">
+          <path d="M14 18 V6.5 a2.6 2.6 0 0 1 5.2 0 V15 v-0.6 a2.4 2.4 0 0 1 4.8 0.5 v1.1 a2.3 2.3 0 0 1 4.6 0.8 v1 a2.2 2.2 0 0 1 4.4 0.6 v5.6 c0 5.6 -3.4 9.6 -9.2 9.6 h-2.6 c-3.8 0 -6 -2 -8.2 -5 l-4 -5.6 a2.3 2.3 0 0 1 3.6 -2.9 z"
+                fill="#ffffff" stroke="#161a2e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M19.2 15 v4.4 M24 15.9 v3.8 M28.6 17.6 v2.6" stroke="#161a2e" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg>`;
+    document.body.appendChild(el);
+
+    const shapes = el.querySelectorAll(".cur-shape");
+    const HOTSPOT = { arrow: [5, 4], hand: [16.6, 4] };
+    let x = -100, y = -100, mode = "arrow", frame = 0, active = true, boilTimer = null;
+
+    const place = () => {
+      const [hx, hy] = HOTSPOT[mode];
+      el.style.transform = `translate3d(${x - hx}px, ${y - hy}px, 0)`;
+      el.style.setProperty("--hx", `${hx}px`);
+      el.style.setProperty("--hy", `${hy}px`);
+    };
+    const boil = () => {
+      frame = (frame + 1) % 3;
+      shapes.forEach((g) => g.setAttribute("filter", `url(#boil-${frame})`));
+    };
+    const startBoil = () => { if (!boilTimer) { boil(); boilTimer = setInterval(boil, 125); } };
+    const stopBoil = () => { clearInterval(boilTimer); boilTimer = null; };
+
+    const TEXT_FIELDS = 'input[type="text"], input[type="email"], input[type="url"], textarea';
+    const CLICKABLE = 'a, button, label, summary, [role="button"], select, .check';
+
+    const show = (v) => {
+      el.classList.toggle("is-visible", v);
+      v ? startBoil() : stopBoil();
+    };
+    const enable = () => { active = true; document.documentElement.classList.add("custom-cursor"); };
+    const disable = () => { active = false; document.documentElement.classList.remove("custom-cursor"); show(false); };
+
+    document.addEventListener("mousemove", (e) => {
+      if (!active) return;
+      x = e.clientX; y = e.clientY;
+      const t = e.target instanceof Element ? e.target : null;
+      const overText = t && t.closest(TEXT_FIELDS);
+      const nextMode = t && t.closest(CLICKABLE) ? "hand" : "arrow";
+      if (nextMode !== mode) {
+        mode = nextMode;
+        el.classList.toggle("is-pointer", mode === "hand");
+      }
+      place();
+      show(!overText);
+    }, { passive: true });
+    document.addEventListener("mousedown", () => el.classList.add("is-down"));
+    document.addEventListener("mouseup", () => el.classList.remove("is-down"));
+    document.documentElement.addEventListener("mouseleave", () => show(false));
+    window.addEventListener("blur", () => show(false));
+
+    cursorCtl.pause = disable;
+    cursorCtl.resume = enable;
+    enable();
+  }
+})();

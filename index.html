@@ -1,873 +1,446 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="description" content="" />
-    <meta name="keywords" content="" />
-    <meta name="author" content="" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <style>
-      /* Style to make video player responsive */
-      video {
-        max-width: 100%;
-        height: auto;
-        width: 100%;
-      }
-      img {
-        width: 200px; /* Set a fixed width */
-        height: auto; /* Maintain aspect ratio */
-        max-width: 100%; /* Ensure responsiveness */
-      }
-      .youtube-video {
-  aspect-ratio: 16 / 9;
-  width: 100%;
-}
-    </style>
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
-    />
-    <title>Aditya Thosar - Freelance Video Editor</title>
-    <!-- Favicon -->
-    <link rel="shortcut icon" href="images/favicon.png" />
-    <!-- ##### STYLESHEETS ##### -->
-    <!-- Bootstrap -->
-    <link href="css/bootstrap.min.css" rel="stylesheet" />
-    <!-- Linea Icons -->
-    <link href="linea/styles.css" rel="stylesheet" />
-    <!-- Owl Carousel -->
-    <link href="css/owl.carousel.min.css" rel="stylesheet" />
-    <link href="css/owl.theme.default.min.css" rel="stylesheet" />
-    <!-- Magnific popup -->
-    <link href="css/magnific-popup.min.css" rel="stylesheet" />
-    <!-- Preloader -->
-    <!-- <link href="css/preloader.min.css" rel="stylesheet" /> -->
-    <!-- Responsive -->
-    <link href="css/responsive.min.css" rel="stylesheet" />
-    <!-- Font Awesome Icons -->
-    <link href="font-awesome/css/font-awesome.min.css" rel="stylesheet" />
-    <!-- Google Fonts -->
-    <link
-      href="https://fonts.googleapis.com/css?family=Lato:300,300i,400"
-      rel="stylesheet"
-    />
-    <!-- Main styles -->
-    <link href="css/style.css" rel="stylesheet" />
-    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
-    <!--[if lt IE 9]>
-      <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>
-      <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
-    <![endif]-->
-  </head>
-  <body>
-    <!-- Preloader -->
-    <div class="preloader">
-      <div class="spinner"></div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aditya Thosar – Freelance Video Editor</title>
+  <meta name="claude:search" content="A one-page portfolio for a freelance YouTube video editor, with long-form and Shorts services, a scrolling strip of client channels, a filterable grid of edited videos, creator reviews and a contact form. Bright white layout with bold red and yellow accents, cartoon illustrations and a hand-drawn cursor. Also a video editor resume, showreel or personal website.">
+  <meta name="description" content="Aditya Thosar is a freelance video editor with 4+ years of experience, 40+ clients and 350+ YouTube videos edited, specializing in long-form videos and Shorts.">
+  <meta property="og:title" content="Aditya Thosar – Freelance Video Editor">
+  <meta property="og:description" content="Long-form YouTube and Shorts edits for creators.">
+  <meta property="og:image" content="assets/aditya.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e5232e'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='800' fill='white' text-anchor='middle'%3EAT%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="#top" aria-label="Aditya Thosar, home">
+        <span class="wordmark-mark" aria-hidden="true">AT</span>
+        Aditya Thosar
+      </a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">
+        <span class="sr-only">Menu</span>
+        <span class="menu-bars" aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <a href="#services">Services</a>
+        <a href="#clients">Clients</a>
+        <a href="#work">Work</a>
+        <a href="#reviews">Reviews</a>
+        <a class="btn btn-red btn-small" href="#contact">Get in touch</a>
+      </nav>
     </div>
-    <!-- end Preloader -->
-    <!-- Toggle Menu -->
-    <button class="toggle-btn">
-      <span class="lines"> </span>
-    </button>
-    <div class="menu">
-      <h3>Aditya Thosar</h3>
-      <ul class="nav">
-        <li class="active">
-          <a href="#home">Home </a>
-        </li>
-        <li>
-          <a href="#about">About Me </a>
-        </li>
-        <li>
-          <a href="#portfolio">Portfolio </a>
-        </li>
-        <li>
-          <a href="#blog">Happy Clients </a>
-        </li>
-        <li>
-          <a href="#testimonial">Testimonial </a>
-        </li>
-        <li>
-          <a href="#contact">Contact </a>
-        </li>
-      </ul>
-  
-    </div>
-    <!-- end Toggle Menu -->
-    <!-- Home section -->
-    <section id="home" class="fill">
-      <div class="home-background">
-        
-        <div class="home-layer">
-          <div class="home-content">
-            <!-- <img src="images/avatar.jpg" alt="" /> -->
-            <!-- Avatar image source -->
-            <h1>Aditya Thosar</h1>
-            <h4>Video Editor</h4>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Video <span class="circled circled-1">edits<svg class="scribble" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M30 22C70 4 168 6 190 36C206 62 168 92 100 94C36 96 4 78 9 52C13 30 52 14 112 12"/></svg></span> that keep your viewers <span class="circled circled-2">watching<svg class="scribble" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M30 22C70 4 168 6 190 36C206 62 168 92 100 94C36 96 4 78 9 52C13 30 52 14 112 12"/></svg></span>.</h1>
+          <p class="lede">With 4+ years of experience, 40+ clients, and 350+ YouTube videos edited, I specialize in long-form videos and Shorts, turning raw footage into polished, engaging content.</p>
+          <div class="hero-actions">
+            <a class="btn btn-red" href="#work" data-confetti>Watch my work</a>
+            <a class="btn btn-ghost" href="#contact" data-confetti>Get in touch</a>
           </div>
-          <!-- Scroll down button -->
-          <a class="scroll-down" href="#portfolio">
-            <i class="fa fa-angle-double-down"> </i>
-          </a>
-          <!-- end Scroll down button -->
+        </div>
+
+        <div class="hero-visual">
+          <div class="shapes" aria-hidden="true">
+            <span class="shape shape-red"></span>
+            <span class="shape shape-sun"></span>
+            <span class="shape shape-mist"></span>
+          </div>
+          <figure class="portrait">
+            <img src="assets/aditya.jpg" width="800" height="1200" alt="Portrait of Aditya Thosar in a black jacket, standing still in a blurred crowd">
+          </figure>
         </div>
       </div>
     </section>
-    <!-- end Home section -->
-    <section id="about">
-      <div class="about">
-        <div class="container">
-          <h2 class="section-title">About Me</h2>
-          <div class="row">
-            <!-- About Me Picture -->
-            <div class="col-xs-12 col-md-4 mix about-1">
-              <img class="picture" src="images/avatar.jpg" alt="" />
-            </div>
-            <!-- About Me Description -->
-            <div class="col-xs-12 col-md-8 mix about-2">
-             <p>With a dedication to crafting impactful visuals, I am a self-taught <span style="font-weight: 400;">video editor with two years of hands-on experience. </span> My portfolio showcases successful collaborations with diverse clients, where I've consistently met their needs with precision and creativity. I possess a discerning eye for detail and a strong creative flair, ensuring each project receives the attention it deserves.
-            </p>
-            <br>
-  <p>
-             <span style="font-weight: 500;" >Key Highlights:</span> 
-              <ul>
-                <li> <span>Two years of experience:</span> Acquired through practical, hands-on learning.</li>
-                <li> <span>Client satisfaction:</span> Demonstrated by fulfilling diverse client requirements.</li>
-                <li> <span>Creative expertise:</span> Fostering visually captivating edits that leave a lasting impression.</li>
-              
-              
-             
-            </ul>
-            </p>
-            
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- Portfolio -->
-    <section id="portfolio">
-      <div class="portfolio-background">
-        <div class="container">
-          <h2 class="section-title">My Latest Works</h2>
-          <!-- Portfolio filter -->
-          <div class="portfolio-filter">
-            <ul>
-              <li class="filter" data-filter="all">all</li>
-              <li class="filter" data-filter=".category-1">yt long-form</li>
-              <li class="filter" data-filter=".category-2">yt short-form</li>
-              <li class="filter" data-filter=".category-3">event</li>
-            </ul>
-          </div>
-          <!-- end Portfolio filter -->
-          <div id="mix-container">
-            <div class="row">
-              <!-- Portfolio 1 -->
-              <div class="col-xs-12 col-md-6 mix category-1">
-                <!-- Portfolio box 1 -->
-                <div class="portfolio-box">
-                  <img src="images/3.png" alt="" />
-                  <!-- Image source -->
-                  <div class="portfolio-box-content">
-                    <a class="lightbox" href="#popup-1">
-                      <!-- link to popup -->
-                      <div class="portfolio-content-title">
-                        <h4>Fiverr Client</h4>
-                        <span>Strange world of terrible drivers </span>
-                      </div>
-                    </a>
-                  </div>
-                </div>
-                <!-- popup content -->
-                <div id="popup-1" class="mfp-hide popup-box">
-                  <iframe class="youtube-video" src="https://www.youtube.com/embed/uy4I3VFpCOg" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                  <!-- Image source -->
-                  <div>
-                    <h4>Strange world of terrible drivers</h4>
-                    <p>Sample Edit</p>
-                  </div>
-                </div>
-                <!-- end popup content -->
-              </div>
-              <!-- portfolio 2 -->
-              <div class="col-xs-12 col-md-6 mix category-1">
-                <!-- Portfolio box 2 -->
-                <div class="portfolio-box">
-                  <img src="images/arche_thumb.jpg" alt="" />
-                  <!-- Image source -->
-                  <div class="portfolio-box-content">
-                    <a class="lightbox" href="#popup-2">
-                      <!-- link to popup -->
-                      <div class="portfolio-content-title">
-                        <h4>Archetype</h4>
-                        <span> </span>
-                      </div>
-                    </a>
-                  </div>
-                </div>
-                <!-- popup content -->
-                <div id="popup-2" class="mfp-hide popup-box">
-                  <iframe class="youtube-video" src="https://www.youtube.com/embed/iMQQM8LlsbI" title="YouTube video player" ></iframe>
-                  <!-- Image source -->
-                  <div>
-                    <h4>Meme coin review</h4>
-                    <p></p>
-                  </div>
-                </div>
-                <!-- end popup content -->
-              </div>
-            </div>
-            <!-- second row -->
-            <div class="row">
-              <!-- Portfolio box 3 -->
-              <div class="col-xs-12 col-md-6 mix category-1">
-                <!-- Portfolio box 3 -->
-                <div class="portfolio-box">
-                  <img src="images/kelvin-thumb.jpg" alt="" />
-                  <!-- Image source -->
-                  <div class="portfolio-box-content">
-                    <a class="lightbox" href="#popup-3">
-                      <!-- link to popup -->
-                      <div class="portfolio-content-title">
-                        <h4>Kelvin Learns Investing </h4>
-                        <span> </span>
-                      </div>
-                    </a>
-                  </div>
-                </div>
-                <!-- popup content -->
-                <div id="popup-3" class="mfp-hide popup-box">
-                  <iframe class="youtube-video" src="https://www.youtube.com/embed/FcXGIQfiM-8?si=JeBJeIp8EYHFPgafe" title="YouTube video player" ></iframe>
-                  <!-- Image source -->
-                  <div>
-                    <h4>The Best Places To Park Your Cash In Singapore</h4>
-                    <p></p>
-                  </div>
-                </div>
-                <!-- end popup content -->
-              </div>
-              <!-- Portfolio box 4 -->
-              <div class="col-xs-12 col-md-6 mix category-1">
-                <!-- Portfolio box 4 -->
-                <div class="portfolio-box">
-                  <img src="images/1.png" alt="" />
-                  <!-- Image source -->
-                  <div class="portfolio-box-content">
-                    <a class="lightbox" href="#popup-4">
-                      <!-- link to popup -->
-                      <div class="portfolio-content-title">
-                        <h4>Drishti Sharma </h4>
-                        <span> </span>
-                      </div>
-                    </a>
-                  </div>
-                </div>
-                <!-- popup content -->
-                <div id="popup-4" class="mfp-hide popup-box">
-                  <iframe class="youtube-video" src="https://www.youtube.com/embed/lLeXi1kJ_nk" title="YouTube video player" ></iframe>
-                  <!-- Image source -->
-                  <div>
-                    <h4>How to be consistent</h4>
-                    <p>Sample Edit</p>
-                  </div>
-                </div>
-                <!-- end popup content -->
-              </div>
-            </div>
-            <!-- End of second row -->
-            <!-- Third row -->
-            <div class="row">
-              <!-- Portfolio box 3 -->
-              <div class="col-xs-12 col-md-6 mix category-1">
-                <!-- Portfolio box 3 -->
-                <div class="portfolio-box">
-                  <img src="images/4.png" alt="" />
-                  <!-- Image source -->
-                  <div class="portfolio-box-content">
-                    <a class="lightbox" href="#popup-5">
-                      <!-- link to popup -->
-                      <div class="portfolio-content-title">
-                        <h4>Code Sprint </h4>
-                        <span> </span>
-                      </div>
-                    </a>
-                  </div>
-                </div>
-                <!-- popup content -->
-                <div id="popup-5" class="mfp-hide popup-box">
-                  <iframe class="youtube-video" src="https://www.youtube.com/embed/OzV6JbAy78o?si=3xAqKUrSa4L22xv_" title="YouTube video player" ></iframe>
-                  <!-- Image source -->
-                  <div>
-                    <h4>Python Bootcamp Advertisment</h4>
-                    <p></p>
-                  </div>
-                </div>
-                <!-- end popup content -->
-              </div>
-              <!-- end -->
-            </div>
-            <!-- End of third row -->
-            <!-- 4th row -->
-            <div class="row">
-              <!-- shorts -->
-              <div class="col-xs-12 col-md-6 mix category-2">
-                <!-- Portfolio box 3 -->
-                <div class="portfolio-box">
-                  <img src="images/shorts-1.png" alt="" />
-                  <!-- Image source -->
-                  <div class="portfolio-box-content">
-                    <a class="lightbox" href="#popup-6">
-                      <!-- link to popup -->
-                      <div class="portfolio-content-title">
-                        <h4>Jake </h4>
-                        <span> </span>
-                      </div>
-                    </a>
-                  </div>
-                </div>
-                <!-- popup content -->
-                <div id="popup-6" class="mfp-hide popup-box">
-                  <iframe class="youtube-video" src="https://www.youtube.com/embed/i2atvBQ9uWk?si=nH-k9cU0QrFXaylQ" title="YouTube video player" ></iframe>
-                  <!-- Image source -->
-                  <div>
-                    <h4>Sample Edit</h4>
-                    <p></p>
-                  </div>
-                </div>
-                <!-- end popup content -->
-              </div>
-              <!-- Second shorts -->
-              <div class="col-xs-12 col-md-6 mix category-2">
-                <!-- Portfolio box 3 -->
-                <div class="portfolio-box">
-                  <img src="images/shorts-2.jpg" alt="" />
-                  <!-- Image source -->
-                  <div class="portfolio-box-content">
-                    <a class="lightbox" href="#popup-7">
-                      <!-- link to popup -->
-                      <div class="portfolio-content-title">
-                        <h4>Nishant Chahar </h4>
-                        <span> </span>
-                      </div>
-                    </a>
-                  </div>
-                </div>
-                <!-- popup content -->
-                <div id="popup-7" class="mfp-hide popup-box">
-                  <iframe class="youtube-video" src="https://www.youtube.com/embed/HtmLfzcH2_Q?si=ofsfwmI8jn3QZGP5" title="YouTube video player" ></iframe>
-                  <!-- Image source -->
-                  <div>
-                    <h4>In a Non-FAANGM company? *WATCH THIS*</h4>
-                    <p></p>
-                  </div>
-                </div>
-                <!-- end popup content -->
-              </div>
-              <!-- end -->
-            </div>
-            <!-- Row end -->
-            <!-- 5th row start -->
-            <div class="row">
-              <!-- third shorts -->
-              <div class="col-xs-12 col-md-6 mix category-2">
-                <!-- Portfolio box 3 -->
-                <div class="portfolio-box">
-                  <img src="images/short-3.jpg" alt="" />
-                  <!-- Image source -->
-                  <div class="portfolio-box-content">
-                    <a class="lightbox" href="#popup-8">
-                      <!-- link to popup -->
-                      <div class="portfolio-content-title">
-                        <h4>Code Sprint </h4>
-                        <span> </span>
-                      </div>
-                    </a>
-                  </div>
-                </div>
-                <!-- popup content -->
-                <div id="popup-8" class="mfp-hide popup-box">
-                  <iframe class="youtube-video" src="https://www.youtube.com/embed/r03q4y5zzck?si=HGW3rRTP9iVhT19z" title="YouTube video player" ></iframe>
-                  <!-- Image source -->
-                  <div>
-                    <h4>Resume tips</h4>
-                    <p></p>
-                  </div>
-                </div>
-                <!-- end popup content -->
-              </div>
-              <!-- Event -->
-              <div class="col-xs-12 col-md-6 mix category-3">
-                <!-- Portfolio box 3 -->
-                <div class="portfolio-box">
-                  <img src="images/event-thumb.png" alt="" />
-                  <!-- Image source -->
-                  <div class="portfolio-box-content">
-                    <a class="lightbox" href="#popup-9">
-                      <!-- link to popup -->
-                      <div class="portfolio-content-title">
-                        <h4>National Insurance Academy</h4>
-                        <span> </span>
-                      </div>
-                    </a>
-                  </div>
-                </div>
-                <!-- popup content -->
-                <div id="popup-9" class="mfp-hide popup-box">
-                  <iframe class="youtube-video" src="https://www.youtube.com/embed/ZObXptV4ieA?si=xAkwlkCQbP3Xq3M0" title="YouTube video player" ></iframe>
-                  <!-- Image source -->
-                  <div>
-                    <h4>Event shoot + Edit</h4>
-                    <p>collaboration with <a href="https://www.instagram.com/bipingadge/" target="_blank"> <span style="color: blue; font-weight: 700;" >Bipin Gadge</span> </a></p>
-                  </div>
-                </div>
-                <!-- end popup content -->
-              </div>
-              <!-- end -->
-              <!-- 5th row end -->
-            </div>
-          </div>
-          <!-- end mix-container -->
-        </div>
-        <!-- end container -->
-      </div>
-      <!-- end portfolio-background -->
-    </section>
-    
-    
-    <!-- end Portfolio -->
+
     <!-- Services -->
-    <!-- <section id="services">
-      <div class="services-background">
-        <div class="container">
-          <div class="row">
-            Services box 1
-            <div class="col-xs-12 col-sm-4 services-box">
-              <div>
-                <i class="icon icon-basic-webpage-img-txt"> </i>
-                <h4>Web Development</h4>
-              </div>
-            </div>
-            Services box 2
-            <div class="col-xs-12 col-sm-4 services-box">
-              <div>
-                <i class="icon icon-basic-photo"> </i>
-                <h4>Photography</h4>
-              </div>
-            </div>
-            Services box 3
-            <div class="col-xs-12 col-sm-4 services-box">
-              <div>
-                <i class="icon icon-basic-laptop"> </i>
-                <h4>Online Marketing</h4>
-              </div>
-            </div>
-            end Services box 3
-          </div>
-          end row
-        </div>
-        end container/
-     </div>
-     </section> -->
-    <!-- end Services -->
-    <!-- Resume -->
-    <!-- <section id="resume">
-      <div class="resume-background">
-        <div class="container">
-          <h2 class="section-title">Education &amp; Experience</h2>
-          <div class="row">
-          Education -->
-
-    <!-- <div class="col-xs-12 col-md-6">
-               Education box 1 -->
-    <!-- <div class="resume-box">
-                <div class="resume-icon">
-                  <i class="icon icon-basic-book"> </i>
-                </div>
-                <div>
-                  <h4>University of Design</h4>
-                  <p>
-                    Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
-                    Cum sociis natoque penatibus et magnis dis parturient
-                    montes, nascetur ridiculus mus.
-                  </p>
-                </div>
-              </div> -->
-    <!-- Education box 2 -->
-    <!-- <div class="resume-box">
-                <div class="resume-icon">
-                  <i class="icon icon-basic-book"> </i>
-                </div>
-                <div>
-                  <h4>University of IT</h4>
-                  <p>
-                    Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
-                    Cum sociis natoque penatibus et magnis dis parturient
-                    montes, nascetur ridiculus mus.
-                  </p>
-                </div>
-              </div> -->
-    <!-- end Education box 2 -->
-    <!-- </div> -->
-    <!-- Experience -->
-    <!-- <div class="col-xs-12 col-md-6"> -->
-    <!-- Experience box 1 -->
-    <!-- <div class="resume-box">
-                <div class="resume-icon">
-                  <i class="icon icon-basic-case"> </i>
-                </div>
-                <div>
-                  <h4>Themeforest</h4>
-                  <p>
-                    Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
-                    Cum sociis natoque penatibus et magnis dis parturient
-                    montes, nascetur ridiculus mus.
-                  </p>
-                </div>
-              </div> -->
-    <!-- Experience box 2 -->
-    <!-- <div class="resume-box">
-                <div class="resume-icon">
-                  <i class="icon icon-basic-case"> </i>
-                </div>
-                <div>
-                  <h4>PhotoDune</h4>
-                  <p>
-                    Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
-                    Cum sociis natoque penatibus et magnis dis parturient
-                    montes, nascetur ridiculus mus.
-                  </p>
-                </div> -->
-    <!-- </div>  -->
-    <!-- end Experience box 2 -->
-    <!-- </div> -->
-    <!-- end Experience -->
-    <!-- </div> -->
-    <!-- end row -->
-    <!-- </div> -->
-    <!-- end container -->
-    <!-- </div> -->
-    <!-- </section> -->
-
-    <!-- end Resume -->
-    <!-- Blog section -->
-    <section id="blog">
-      <div class="blog-background">
-        <div class="container">
-          <h2 class="section-title">Happy clients!!!</h2>
-          <div class="blogWrapper">
-            <div id="blogSlider" class="owl-carousel">
-              <!-- Blog Post box 1 -->
-              <div class="blog-post-box">
-                <div class="blog-img">
-                  <img src="images/client-1.png" alt="" />
-                  <!-- Image source -->
-                  <a
-                    href="https://www.youtube.com/@KelvinLearnsInvesting"
-                    target="_blank"
-                  >
-                    <!-- Blog Post link -->
-                    <div>
-                      <span>Click here to visit channel</span>
-                    </div>
-                  </a>
-                </div>
-                <h3>
-                  <b>Kelvin Learning Investing</b>
-                </h3>
-                <!-- Blog Post title with link -->
-                <span>100k+ subscribers </span>
-                <!-- Blog Post category -->
-              </div>
-              <!-- Blog Post box 2 -->
-              <div class="blog-post-box">
-                <div class="blog-img">
-                  <img src="images/client-2.png" alt="" />
-                  <!-- Image source -->
-                  <a
-                    href="https://www.youtube.com/@NishantChahar11"
-                    target="_blank"
-                  >
-                    <!-- Blog Post link -->
-                    <div>
-                      <span>Click here to visit channel</span>
-                    </div>
-                  </a>
-                </div>
-                <h3>
-                  <b>Nishant Chahar</b>
-                </h3>
-                <!-- Blog Post title with link -->
-                <span>400k+ subscribers</span>
-                <!-- Blog Post category -->
-              </div>
-              <!-- Blog Post box 3 -->
-              <div class="blog-post-box">
-                <div class="blog-img">
-                  <img src="images/client-3.png" alt="" />
-                  <!-- Image source -->
-                  <a
-                    href="https://www.youtube.com/@Curious.chahar"
-                    target="_blank"
-                  >
-                    <!-- Blog Post link -->
-                    <div>
-                      <span>Click here to visit channel </span>
-                    </div>
-                  </a>
-                </div>
-                <h3>
-                  <a href="#"><b>Curious Chahar</b> </a>
-                </h3>
-                <!-- Blog Post title with link -->
-                <span>90k+ subscribers </span>
-                <!-- Blog Post category -->
-              </div>
-              <!-- Blog Post box 4 -->
-              <div class="blog-post-box">
-                <div class="blog-img">
-                  <img src="images/client-5.png" alt="" />
-                  <!-- Image source -->
-                  <a
-                    href="https://www.youtube.com/@Codesprint_in"
-                    target="_blank"
-                  >
-                    <!-- Blog Post link -->
-                    <div>
-                      <span>Click here to visit channel </span>
-                    </div>
-                  </a>
-                </div>
-                <h3>
-                  <b>Code Sprint</b>
-                </h3>
-                <!-- Blog Post title with link -->
-                <span>13k+ subscribers </span>
-                <!-- Blog Post category -->
-              </div>
-              <!-- Blog Post box 5 -->
-              <div class="blog-post-box">
-                <div class="blog-img">
-                  <img src="images/client-4.png" alt="" />
-                  <!-- Image source -->
-                  <a
-                    href="https://www.youtube.com/@ArchetypeXYZ"
-                    target="_blank"
-                  >
-                    <!-- Blog Post link -->
-                    <div>
-                      <span>Click here to visit channel </span>
-                    </div>
-                  </a>
-                </div>
-                <h3>
-                  <b>Archtype</b>
-                </h3>
-                <!-- Blog Post title with link -->
-                <span>15k+ subscribers </span>
-                <!-- Blog Post category -->
-              </div>
-              <!-- Blog Post box 6 -->
-              <div class="blog-post-box">
-                <div class="blog-img">
-                  <img src="images/client-6.png" alt="" />
-                  <!-- Image source -->
-                  <a
-                    href="https://www.youtube.com/results?search_query=sg+budget+babe"
-                    target="_blank"
-                  >
-                    <!-- Blog Post link -->
-                    <div>
-                      <span>Click here to visit channel</span>
-                    </div>
-                  </a>
-                </div>
-                <h3>
-                  <b>SG Budget Babe</b>
-                </h3>
-                <!-- Blog Post title with link -->
-                <span>2k+ subscribers </span>
-                <!-- Blog Post category -->
-              </div>
-              <!-- end Blog Post box 3 -->
-            </div>
-            <!-- end owl carousel -->
-            <!-- Custom navigation -->
-            <div class="customNavigation">
-              <ul>
-                <li id="prev">
-                  <i class="fa fa-angle-left"> </i>
-                </li>
-                <li id="next">
-                  <i class="fa fa-angle-right"> </i>
-                </li>
-              </ul>
-            </div>
-            <!-- end Custom navigation -->
-          </div>
-        </div>
-        <!-- end container -->
+    <section class="services" id="services" aria-labelledby="services-title">
+      <div class="wrap">
+        <h2 id="services-title" class="sr-only">What I edit</h2>
+        <ul class="service-list">
+          <li class="service">
+            <span class="illo illo-long" aria-hidden="true">
+              <svg viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <clipPath id="lf-screen"><rect x="160" y="54" width="200" height="82" rx="8"/></clipPath>
+                </defs>
+                <ellipse cx="262" cy="240" rx="132" ry="10" fill="#161a2e" opacity=".07"/>
+                <!-- monitor -->
+                <rect x="157" y="51" width="220" height="152" rx="16" fill="#0b0e1c"/>
+                <rect x="150" y="44" width="220" height="152" rx="16" fill="#161a2e"/>
+                <rect x="160" y="54" width="200" height="82" rx="8" fill="#ffffff"/>
+                <g clip-path="url(#lf-screen)">
+                  <circle cx="334" cy="66" r="30" fill="#ffe7a3"/>
+                  <rect x="172" y="66" width="38" height="44" rx="6" fill="#e8f0fb"/>
+                  <rect x="178" y="73" width="26" height="5" rx="2.5" fill="#e5232e"/>
+                  <rect x="178" y="83" width="18" height="5" rx="2.5" fill="#b9c6dc"/>
+                  <path d="M232 136c0-22 13-34 30-34s30 12 30 34z" fill="#e5232e"/>
+                  <path d="M255 102l7 12 7-12z" fill="#fff"/>
+                  <rect x="256" y="93" width="12" height="12" rx="4" fill="#c98f6b"/>
+                  <circle cx="262" cy="83" r="14" fill="#e0a882"/>
+                  <path d="M248 81c-2-12 6-18 15-18s16 6 13 17c-3-5-8-7-14-7s-11 2-14 8z" fill="#161a2e"/>
+                  <circle cx="257" cy="84" r="1.6" fill="#161a2e"/>
+                  <circle cx="267" cy="84" r="1.6" fill="#161a2e"/>
+                  <path d="M258 90q4 3 8 0" stroke="#161a2e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                  <rect x="170" y="117" width="58" height="12" rx="4" fill="#ffc42e"/>
+                  <rect x="175" y="121" width="34" height="4" rx="2" fill="#161a2e"/>
+                </g>
+                <!-- timeline on a light panel -->
+                <rect x="160" y="142" width="200" height="44" rx="8" fill="#eef1f8"/>
+                <rect x="166" y="148" width="40" height="12" rx="3" fill="#e5232e"/>
+                <rect x="209" y="148" width="30" height="12" rx="3" fill="#ffc42e"/>
+                <rect x="242" y="148" width="54" height="12" rx="3" fill="#8b95c9"/>
+                <rect x="299" y="148" width="30" height="12" rx="3" fill="#e5232e"/>
+                <rect x="332" y="148" width="22" height="12" rx="3" fill="#8b95c9"/>
+                <g fill="#3fbf8c"><rect x="166" y="172.0" width="3" height="8" rx="1.5"/><rect x="172.4" y="169.0" width="3" height="14" rx="1.5"/><rect x="178.8" y="171.0" width="3" height="10" rx="1.5"/><rect x="185.20000000000002" y="167.0" width="3" height="18" rx="1.5"/><rect x="191.60000000000002" y="170.0" width="3" height="12" rx="1.5"/><rect x="198.00000000000003" y="172.0" width="3" height="8" rx="1.5"/><rect x="204.40000000000003" y="168.0" width="3" height="16" rx="1.5"/><rect x="210.80000000000004" y="171.0" width="3" height="10" rx="1.5"/><rect x="217.20000000000005" y="169.0" width="3" height="14" rx="1.5"/><rect x="223.60000000000005" y="172.0" width="3" height="8" rx="1.5"/><rect x="230.00000000000006" y="167.0" width="3" height="18" rx="1.5"/><rect x="236.40000000000006" y="170.0" width="3" height="12" rx="1.5"/><rect x="242.80000000000007" y="168.0" width="3" height="16" rx="1.5"/><rect x="249.20000000000007" y="172.0" width="3" height="8" rx="1.5"/><rect x="255.60000000000008" y="169.0" width="3" height="14" rx="1.5"/><rect x="262.00000000000006" y="171.0" width="3" height="10" rx="1.5"/><rect x="268.40000000000003" y="167.0" width="3" height="18" rx="1.5"/><rect x="274.8" y="170.0" width="3" height="12" rx="1.5"/><rect x="281.2" y="172.0" width="3" height="8" rx="1.5"/><rect x="287.59999999999997" y="168.0" width="3" height="16" rx="1.5"/><rect x="293.99999999999994" y="171.0" width="3" height="10" rx="1.5"/><rect x="300.3999999999999" y="169.0" width="3" height="14" rx="1.5"/><rect x="306.7999999999999" y="167.0" width="3" height="18" rx="1.5"/><rect x="313.1999999999999" y="172.0" width="3" height="8" rx="1.5"/><rect x="319.59999999999985" y="170.0" width="3" height="12" rx="1.5"/><rect x="325.99999999999983" y="168.0" width="3" height="16" rx="1.5"/><rect x="332.3999999999998" y="171.0" width="3" height="10" rx="1.5"/><rect x="338.7999999999998" y="169.0" width="3" height="14" rx="1.5"/><rect x="345.19999999999976" y="172.0" width="3" height="8" rx="1.5"/><rect x="351.59999999999974" y="170.0" width="3" height="12" rx="1.5"/></g>
+                <g class="illo-playhead">
+                  <rect x="226" y="144" width="2.5" height="40" fill="#161a2e"/>
+                  <path d="M221.25 142h12v5l-6 6-6-6z" fill="#161a2e"/>
+                </g>
+                <!-- stand -->
+                <path d="M248 196h24l5 18h-34z" fill="#0b0e1c"/>
+                <rect x="220" y="211" width="80" height="11" rx="5.5" fill="#161a2e"/>
+                <!-- floating stickers -->
+                <g class="float float-a">
+                  <circle cx="92" cy="96" r="30" fill="#b9141e"/>
+                  <circle cx="88" cy="90" r="30" fill="#e5232e"/>
+                  <path d="M80 76l22 14-22 14z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+                </g>
+                <g class="float float-b">
+                  <rect x="406" y="146" width="84" height="64" rx="14" fill="#cfd8ea"/>
+                  <rect x="402" y="140" width="84" height="64" rx="14" fill="#fff"/>
+                  <path d="M415 188l15-13 13 7 17-22 13 6" fill="none" stroke="#e5232e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="473" cy="166" r="5.5" fill="#e5232e"/>
+                  <rect x="415" y="151" width="28" height="6" rx="3" fill="#dfe1e7"/>
+                </g>
+              </svg>
+            </span>
+            <h3>Long-form YouTube</h3>
+            <p>Talking-head videos for finance, tech and career channels, cut tight with b-roll, on-screen text and music.</p>
+          </li>
+          <li class="service">
+            <span class="illo illo-short" aria-hidden="true">
+              <svg viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <clipPath id="sh-screen"><rect x="210" y="30" width="100" height="196" rx="14"/></clipPath>
+                </defs>
+                <ellipse cx="262" cy="258" rx="120" ry="11" fill="#161a2e" opacity=".08"/>
+                <g class="illo-phone">
+                  <rect x="208" y="24" width="120" height="216" rx="24" fill="#0b0e1c"/>
+                  <rect x="200" y="18" width="120" height="216" rx="24" fill="#161a2e"/>
+                  <rect x="210" y="30" width="100" height="196" rx="14" fill="#ffc42e"/>
+                  <g clip-path="url(#sh-screen)">
+                    <circle cx="300" cy="44" r="46" fill="#ffd769"/>
+                    <path d="M216 226c0-46 20-70 44-70s44 24 44 70z" fill="#e5232e"/>
+                    <path d="M250 156l10 16 10-16z" fill="#fff"/>
+                    <rect x="252" y="138" width="16" height="20" rx="6" fill="#c98f6b"/>
+                    <circle cx="260" cy="120" r="24" fill="#e0a882"/>
+                    <path d="M235 118c-4-20 10-32 26-32s28 12 23 31c-4-9-12-14-24-14s-20 5-25 15z" fill="#161a2e"/>
+                    <circle cx="251" cy="122" r="2.4" fill="#161a2e"/>
+                    <circle cx="269" cy="122" r="2.4" fill="#161a2e"/>
+                    <ellipse cx="260" cy="134" rx="6" ry="4.5" fill="#161a2e"/>
+                    <rect x="222" y="176" width="76" height="22" rx="6" fill="#fff"/>
+                    <rect x="230" y="183" width="40" height="8" rx="4" fill="#161a2e"/>
+                    <rect x="274" y="183" width="16" height="8" rx="4" fill="#e5232e"/>
+                    <rect x="216" y="216" width="88" height="4" rx="2" fill="#ffffff" opacity=".5"/>
+                    <rect x="216" y="216" width="52" height="4" rx="2" fill="#fff"/>
+                  </g>
+                  <rect x="242" y="36" width="36" height="8" rx="4" fill="#161a2e"/>
+                </g>
+                <!-- floating stickers -->
+                <g class="float float-a">
+                  <circle cx="134" cy="92" r="36" fill="#b9141e"/>
+                  <circle cx="130" cy="86" r="36" fill="#e5232e"/>
+                  <path d="M130 106s-20-12-20-26a11 11 0 0 1 20-6 11 11 0 0 1 20 6c0 14-20 26-20 26z" fill="#fff"/>
+                </g>
+                <g class="float float-c">
+                  <circle cx="94" cy="188" r="24" fill="#dfe1e7"/>
+                  <circle cx="90" cy="182" r="24" fill="#fff"/>
+                  <ellipse cx="85" cy="192" rx="7" ry="5.5" fill="#161a2e" transform="rotate(-20 85 192)"/>
+                  <path d="M91 190v-22q9 3 11 13" fill="none" stroke="#161a2e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g class="float float-b">
+                  <path d="M374 44h94a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14h-58l-18 16v-16h-18a14 14 0 0 1-14-14V58a14 14 0 0 1 14-14z" fill="#e0a51a" transform="translate(4 6)"/>
+                  <path d="M374 44h94a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14h-58l-18 16v-16h-18a14 14 0 0 1-14-14V58a14 14 0 0 1 14-14z" fill="#ffc42e"/>
+                  <rect x="376" y="62" width="70" height="8" rx="4" fill="#161a2e"/>
+                  <rect x="376" y="80" width="46" height="8" rx="4" fill="#161a2e"/>
+                  <rect x="428" y="80" width="26" height="8" rx="4" fill="#e5232e"/>
+                </g>
+                <g class="float float-d">
+                  <path d="M418 168l-22 38h20l-8 30 30-44h-20l10-24z" fill="#161a2e" transform="translate(4 4)" opacity=".25"/>
+                  <path d="M418 168l-22 38h20l-8 30 30-44h-20l10-24z" fill="#e5232e" stroke="#e5232e" stroke-width="3" stroke-linejoin="round"/>
+                </g>
+              </svg>
+            </span>
+            <h3>Shorts and Reels</h3>
+            <p>Vertical edits with a strong hook and captions, made for YouTube Shorts and Instagram Reels.</p>
+          </li>
+        </ul>
       </div>
     </section>
-    <!-- end Blog section -->
-    <!-- Testimonial -->
-    <section id="testimonial">
-      <div class="testimonial-background">
-        <div class="testimonial-layer">
-          <div class="testimonial-content">
-            <div id="testimonialSlider" class="owl-carousel">
-              <!-- Testimonial box 1 -->
-              <div class="testimonial-box">
-                <h4>Kelvin Learns Investing</h4>
-                <i class="fa fa-quote-right"> </i>
-                <p>
-                  <!-- <span id="testimonial_text"> -->
-                    I had the pleasure of working with him on my video projects,
-                    and I couldn't be more impressed with the results. From
-                    start to finish, he demonstrated a good attention to detail
-                    Not only did they bring my vision to life...
-                  ><a
-                    href="https://ytjobs.co/talent/profile/36230"
-                    target="_blank"
-                  >
-                    Read whole testimonial here</a
-                  >
-                </p>
-              </div>
-              <!-- Testimonial box 2 -->
-              <div class="testimonial-box">
-                <h4>Code Sprint</h4>
-                <i class="fa fa-quote-right"> </i>
-                <p>
-                  <span id="testimonial_text"></span>
-                  “Aditya has a great talent and skills in video editing domain.
-                  I love his work and it was super quick delivery as expected
-                  too and his work won't just look like a random edited
-                  video,... </span> <a
-                    href="https://ytjobs.co/talent/profile/36230"
-                    target="_blank"
-                  >
-                    Read whole testimonial here</a
-                  >
-                </p>
-              </div>
-            </div>
+
+    <!-- Clients -->
+    <section class="clients" id="clients" aria-labelledby="clients-title">
+      <div class="wrap">
+        <h2 id="clients-title">Channels I’ve edited for</h2>
+      </div>
+      <div class="marquee-wrap" data-marquee>
+        <div class="marquee">
+          <div class="marquee-track">
+          <ul class="client-list">
+            <li><a href="https://www.youtube.com/@KelvinLearnsInvesting" target="_blank" rel="noopener">
+              <img src="assets/clients/kelvin.png" width="240" height="240" alt="" loading="lazy">
+              <strong>Kelvin Learns Investing</strong><span>134K subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/@LivinginCanada" target="_blank" rel="noopener">
+              <img src="assets/clients/living-in-canada.png" width="240" height="240" alt="" loading="lazy">
+              <strong>Living in Canada</strong><span>103K subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/@NishantChahar11" target="_blank" rel="noopener">
+              <img src="assets/clients/nishant.png" width="240" height="240" alt="" loading="lazy">
+              <strong>Nishant Chahar</strong><span>592K subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/@ProvidendSG" target="_blank" rel="noopener">
+              <img src="assets/clients/providend.png" width="240" height="240" alt="" loading="lazy">
+              <strong>Providend</strong><span>21.2K subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/channel/UCEmTUviyTG5Ssnki8ons1nA" target="_blank" rel="noopener">
+              <img src="assets/clients/sarah-x-miracle.png" width="240" height="240" alt="" loading="lazy">
+              <strong>Sarah X. Miracle</strong><span>40.9K subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/@Codesprint_in" target="_blank" rel="noopener">
+              <img src="assets/clients/code-sprint.png" width="240" height="240" alt="" loading="lazy">
+              <strong>Code Sprint</strong><span>12.3K subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/@Curious.chahar" target="_blank" rel="noopener">
+              <img src="assets/clients/curious-chahar.png" width="240" height="240" alt="" loading="lazy">
+              <strong>Curious Chahar</strong><span>104K subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/@Kulkarniankita" target="_blank" rel="noopener">
+              <img src="assets/clients/ankita-kulkarni.png" width="240" height="240" alt="" loading="lazy">
+              <strong>Ankita Kulkarni</strong><span>28K subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/@Satoshistobitcoin" target="_blank" rel="noopener">
+              <img src="assets/clients/satoshistobitcoin.png" width="240" height="240" alt="" loading="lazy">
+              <strong>Satoshistobitcoin</strong><span>4.41K subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/@IamFallingFeathers" target="_blank" rel="noopener">
+              <img src="assets/clients/falling-feathers.png" width="240" height="240" alt="" loading="lazy">
+              <strong>JJ Ong / Falling Feathers</strong><span>7.42K subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/@tichnas" target="_blank" rel="noopener">
+              <img src="assets/clients/tichnas.png" width="240" height="240" alt="" loading="lazy">
+              <strong>tichnas</strong><span>2.37K subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/results?search_query=sg+budget+babe" target="_blank" rel="noopener">
+              <img src="assets/clients/sg-budget-babe.png" width="240" height="240" alt="" loading="lazy">
+              <strong>SG Budget Babe</strong><span>2K+ subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/@PropertyWealthMentors" target="_blank" rel="noopener">
+              <img src="assets/clients/property-wealth-mentors.png" width="240" height="240" alt="" loading="lazy">
+              <strong>Property Wealth Mentors</strong><span>657 subscribers</span></a></li>
+            <li><a href="https://www.youtube.com/@BusinessinCanadachannel" target="_blank" rel="noopener">
+              <img src="assets/clients/business-in-canada.png" width="240" height="240" alt="" loading="lazy">
+              <strong>BusinessinCanada</strong><span>221 subscribers</span></a></li>
+          </ul>
           </div>
+        </div>
+        <button type="button" class="marquee-arrow marquee-prev" data-dir="-1" aria-label="Show previous channel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="marquee-arrow marquee-next" data-dir="1" aria-label="Show next channel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Work -->
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="wrap">
+        <div class="work-head">
+          <h2 id="work-title">Recent edits</h2>
+          <div class="filters" role="group" aria-label="Filter videos">
+            <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter" data-filter="long" aria-pressed="false">Long-form</button>
+            <button type="button" class="filter" data-filter="short" aria-pressed="false">Shorts</button>
+          </div>
+        </div>
+
+        <ul class="work-grid">
+          <li class="work-item" data-cat="long">
+            <a class="work-btn" href="https://www.youtube.com/watch?v=CDZ-nNjBDNg" target="_blank" rel="noopener" data-video="CDZ-nNjBDNg" data-title="I tried every AI dev tool so you don’t have to">
+              <span class="thumb"><img src="assets/work/CDZ-nNjBDNg.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play" aria-hidden="true"></span></span>
+              <span class="work-meta"><img class="mini" src="assets/clients/ankita-kulkarni.png" alt="" width="40" height="40">
+                <span><strong>I tried every AI dev tool so you don’t have to</strong><span class="by">Ankita Kulkarni</span><span class="tag">Long-form</span></span></span>
+            </a>
+          </li>
+          <li class="work-item" data-cat="long">
+            <a class="work-btn" href="https://www.youtube.com/watch?v=Fb0knpDNJok" target="_blank" rel="noopener" data-video="Fb0knpDNJok" data-title="Wealthsimple Business vs Big Banks: Which is the best business account?">
+              <span class="thumb"><img src="assets/work/Fb0knpDNJok.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play" aria-hidden="true"></span></span>
+              <span class="work-meta"><img class="mini" src="assets/clients/business-in-canada.png" alt="" width="40" height="40">
+                <span><strong>Wealthsimple Business vs Big Banks: Which is the best business account?</strong><span class="by">BusinessinCanada</span><span class="tag">Long-form</span></span></span>
+            </a>
+          </li>
+          <li class="work-item" data-cat="long">
+            <a class="work-btn" href="https://www.youtube.com/watch?v=Z2QQz-M-JdQ" target="_blank" rel="noopener" data-video="Z2QQz-M-JdQ" data-title="Big Bank vs. Investing App in Canada: Which grows your money more?">
+              <span class="thumb"><img src="assets/work/Z2QQz-M-JdQ.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play" aria-hidden="true"></span></span>
+              <span class="work-meta"><img class="mini" src="assets/clients/living-in-canada.png" alt="" width="40" height="40">
+                <span><strong>Big Bank vs. Investing App in Canada: Which grows your money more?</strong><span class="by">Living in Canada</span><span class="tag">Long-form</span></span></span>
+            </a>
+          </li>
+          <li class="work-item" data-cat="long">
+            <a class="work-btn" href="https://www.youtube.com/watch?v=4W7-CmysCp0" target="_blank" rel="noopener" data-video="4W7-CmysCp0" data-title="The Silent Brain Killers">
+              <span class="thumb"><img src="assets/work/4W7-CmysCp0.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play" aria-hidden="true"></span></span>
+              <span class="work-meta"><img class="mini" src="assets/clients/tichnas.png" alt="" width="40" height="40">
+                <span><strong>The Silent Brain Killers</strong><span class="by">tichnas</span><span class="tag">Long-form</span></span></span>
+            </a>
+          </li>
+          <li class="work-item" data-cat="long">
+            <a class="work-btn" href="https://www.youtube.com/watch?v=X7Nm56q6HNc" target="_blank" rel="noopener" data-video="X7Nm56q6HNc" data-title="Don’t let these 7 accounting mistakes ruin your business">
+              <span class="thumb"><img src="assets/work/X7Nm56q6HNc.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play" aria-hidden="true"></span></span>
+              <span class="work-meta"><img class="mini" src="assets/clients/business-in-canada.png" alt="" width="40" height="40">
+                <span><strong>Don’t let these 7 accounting mistakes ruin your business</strong><span class="by">BusinessinCanada</span><span class="tag">Long-form</span></span></span>
+            </a>
+          </li>
+          <li class="work-item" data-cat="long">
+            <a class="work-btn" href="https://www.youtube.com/watch?v=UALkgQiEuks" target="_blank" rel="noopener" data-video="UALkgQiEuks" data-title="Payday Routine 2026: How I make every dollar work for me">
+              <span class="thumb"><img src="assets/work/UALkgQiEuks.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play" aria-hidden="true"></span></span>
+              <span class="work-meta"><img class="mini" src="assets/clients/living-in-canada.png" alt="" width="40" height="40">
+                <span><strong>Payday Routine 2026: How I make every dollar work for me</strong><span class="by">Living in Canada</span><span class="tag">Long-form</span></span></span>
+            </a>
+          </li>
+          <li class="work-item" data-cat="short">
+            <a class="work-btn" href="https://www.youtube.com/watch?v=HtmLfzcH2_Q" target="_blank" rel="noopener" data-video="HtmLfzcH2_Q" data-title="In a non-FAANGM company? Watch this">
+              <span class="thumb"><img src="assets/work/nishant.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play" aria-hidden="true"></span></span>
+              <span class="work-meta"><img class="mini" src="assets/clients/nishant.png" alt="" width="40" height="40">
+                <span><strong>In a non-FAANGM company? Watch this</strong><span class="by">Nishant Chahar</span><span class="tag">Short</span></span></span>
+            </a>
+          </li>
+          <li class="work-item" data-cat="short">
+            <a class="work-btn" href="https://www.youtube.com/watch?v=r03q4y5zzck" target="_blank" rel="noopener" data-video="r03q4y5zzck" data-title="Resume tips">
+              <span class="thumb"><img src="assets/work/code-sprint-resume.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play" aria-hidden="true"></span></span>
+              <span class="work-meta"><img class="mini" src="assets/clients/code-sprint.png" alt="" width="40" height="40">
+                <span><strong>Resume tips</strong><span class="by">Code Sprint</span><span class="tag">Short</span></span></span>
+            </a>
+          </li>
+          <li class="work-item" data-cat="short">
+            <a class="work-btn" href="https://www.youtube.com/watch?v=i2atvBQ9uWk" target="_blank" rel="noopener" data-video="i2atvBQ9uWk" data-title="Sample edit for Jake">
+              <span class="thumb"><img src="assets/work/jake.jpg" alt="" loading="lazy" width="610" height="345"><span class="play" aria-hidden="true"></span></span>
+              <span class="work-meta"><span class="mini mini-blank" aria-hidden="true">J</span>
+                <span><strong>Talking-head short</strong><span class="by">Jake</span><span class="tag">Sample edit</span></span></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Reviews -->
+    <section class="reviews" id="reviews" aria-labelledby="reviews-title">
+      <div class="wrap reviews-grid">
+        <div class="reviews-intro">
+          <h2 id="reviews-title">What creators say</h2>
+          <p>I’m a self-taught editor with four years of real client projects behind me. Every video gets a close eye for detail and an edit that fits the creator, not a template.</p>
+          <dl class="stats">
+            <div><dt>Years editing</dt><dd data-count="4" data-suffix="+">4+</dd></div>
+            <div><dt>Clients</dt><dd data-count="40" data-suffix="+">40+</dd></div>
+            <div><dt>YouTube videos edited</dt><dd data-count="350" data-suffix="+">350+</dd></div>
+          </dl>
+        </div>
+
+        <div class="quotes">
+          <figure class="quote">
+            <blockquote>
+              <p>“I had the pleasure of working with him on my video projects, and I couldn’t be more impressed with the results. From start to finish, he demonstrated a good attention to detail…”</p>
+            </blockquote>
+            <figcaption>
+              <img src="assets/clients/kelvin.png" alt="" width="48" height="48">
+              <span><strong>Kelvin Learns Investing</strong>
+              <a href="https://ytjobs.co/talent/profile/36230" target="_blank" rel="noopener">Read the full review on YT Jobs</a></span>
+            </figcaption>
+          </figure>
+          <figure class="quote">
+            <blockquote>
+              <p>“Aditya has a great talent and skills in video editing domain. I love his work and it was super quick delivery as expected too, and his work won’t just look like a random edited video…”</p>
+            </blockquote>
+            <figcaption>
+              <img src="assets/clients/code-sprint.png" alt="" width="48" height="48">
+              <span><strong>Code Sprint</strong>
+              <a href="https://ytjobs.co/talent/profile/36230" target="_blank" rel="noopener">Read the full review on YT Jobs</a></span>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
-    <!-- end Testimonial -->
+
     <!-- Contact -->
-    <section id="contact">
-      <div class="contact-background">
-        <div class="container">
-          <h2 class="section-title">Get In Touch</h2>
-          <div class="row">
-            <div class="col-xs-12 col-sm-6 contact-form">
-              <form action="https://formspree.io/f/xzzbqenp"
-              method="POST" >
-                <div class="input-style">
-                  <div>
-                    <label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      placeholder="Name"
-                    />
-                  </label>
-                  </div>
-                  <div>
-                    <label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      placeholder="E-Mail"
-                    />
-                  </label>
-                  </div>
-                </div>
-                <label></label>
-                <div class="text-style">
-                  <textarea name="message" id="message" placeholder="Message">
-                  </textarea>
-                </div>
-              </label>
-                <input
-                  type="submit"
-                  id="submit"
-                  class="submit-style"
-                  name="submit"
-                  value="Send Message"
-                />
-          
-                
-              </form>
-            </div>
-            <!-- Contact Info -->
-            <div class="col-xs-12 col-sm-6 contact-info">
-              <ul>
-    
-                <li>
-                  <h4>Email</h4>
-                  <span>adityathosar59@gmail.com</span>
-                </li>
-                
-              </ul>
-            </div>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap">
+        <div class="contact-panel">
+          <div class="contact-intro">
+            <h2 id="contact-title">Tell me about your video</h2>
+            <p>Send me the details here and I’ll reply within a day. Or write to me directly at <a href="mailto:adityathosar59@gmail.com">adityathosar59@gmail.com</a>.</p>
           </div>
-          <!-- end row -->
+
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="field">
+              <label for="f-name">Your name or company</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label for="f-email">Your email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" required>
+            </div>
+            <div class="field field-full">
+              <label for="f-channel">YouTube channel link <span class="optional">(optional)</span></label>
+              <input id="f-channel" name="channel" type="url" placeholder="https://www.youtube.com/@yourchannel">
+            </div>
+            <fieldset class="field field-full">
+              <legend>I need</legend>
+              <div class="checks">
+                <label class="check"><input type="checkbox" name="need" value="Long-form YouTube editing"><span>Long-form YouTube editing</span></label>
+                <label class="check"><input type="checkbox" name="need" value="Shorts and Reels editing"><span>Shorts and Reels editing</span></label>
+              </div>
+            </fieldset>
+            <div class="field field-full">
+              <label for="f-about">About your project</label>
+              <textarea id="f-about" name="about" rows="5" required placeholder="What kind of videos, how many per month, and when you need the first one."></textarea>
+            </div>
+            <p class="form-error" id="form-error" role="alert" hidden></p>
+            <p class="form-note" id="form-note" role="status" hidden></p>
+            <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="field-full form-actions">
+              <button type="submit" class="btn btn-red">Send my brief</button>
+            </div>
+          </form>
         </div>
-        <!-- end container -->
       </div>
     </section>
-    <!-- end Contact -->
-    <!-- Footer -->
-    <footer>
-      <div class="footer-background">
-       
-        <!-- Footer Social Media icons -->
-        <div class="social-footer">
-          <a href="https://www.linkedin.com/in/aditya-thosar-660672205/" target="_blank">
-            <i id="social-em" class="fa fa-linkedin-square fa-3x social"> </i>
-          </a>
-          <a href="https://www.facebook.com/profile.php?id=100089947845184" target="_blank">
-            <i id="social-fb" class="fa fa-facebook-square fa-3x social"> </i>
-          </a>
-          <a href="https://twitter.com/AdityaThosar5" target="_blank">
-            <i id="social-tw" class="fa fa-twitter-square fa-3x social"> </i>
-          </a>
-          <a href="https://github.com/Proeditor07" target="_blank">
-            <i id="social-em" class="fa fa-github-square fa-3x social"> </i>
-          </a>
-          <a href="https://www.youtube.com/@adityathosar" target="_blank">
-            <i id="social-em" class="fa fa-youtube-play fa-3x social"> </i>
-          </a>
-          <a href="https://www.instagram.com/adityathosar_" target="_blank">
-            <i id="social-ig" class="fa fa-instagram fa-3x social"> </i>
-          </a>
-          
-         
-          
-         
-        </div>
-        <!-- end Footer Social Icons -->
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="footer-name">Aditya Thosar <span>Freelance video editor</span></p>
+      <ul class="socials">
+        <li><a href="https://www.youtube.com/@adityathosar" target="_blank" rel="noopener">YouTube</a></li>
+        <li><a href="https://www.instagram.com/adityathosar_" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://www.linkedin.com/in/aditya-thosar-660672205/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://twitter.com/AdityaThosar5" target="_blank" rel="noopener">X</a></li>
+        <li><a href="https://www.facebook.com/profile.php?id=100089947845184" target="_blank" rel="noopener">Facebook</a></li>
+        <li><a href="https://github.com/Proeditor07" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+      <p class="copyright">© <span data-year>2026</span> Aditya Thosar</p>
+    </div>
+  </footer>
+
+  <dialog class="player" id="player" aria-labelledby="player-title">
+    <div class="player-inner">
+      <div class="player-bar">
+        <h2 id="player-title" class="player-title"></h2>
+        <button type="button" class="player-close" data-close aria-label="Close video">×</button>
       </div>
-    </footer>
-    <!-- end Footer -->
-    <!-- ##### JAVASCRIPTS ##### -->
-    <!-- jQuery Library -->
-    <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
-    <!-- Bootstrap js -->
-    <script src="js/bootstrap.min.js"></script>
-    <!-- Retina Graphics -->
-    <script src="js/retina.min.js"></script>
-    <!-- Magnific Popup -->
-    <script src="js/jquery.magnific-popup.min.js"></script>
-    <!-- Theme Plugins -->
-    <script src="js/validator.min.js"></script>
-    <!-- Custom Scripts -->
-    <script src="js/scripts.min.js"></script>
-    <!-- JavaScript to handle video pausing when the popup is closed -->
-  </body>
+      <div class="player-frame"></div>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
 </html>
