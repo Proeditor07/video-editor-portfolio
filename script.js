@@ -564,7 +564,7 @@
      which forwards each brief to Aditya's inbox. Until a key is set, or if sending
      fails, it falls back to the visitor's own email app. */
   const WEB3FORMS_KEY = "a6da705f-d522-44d0-90ce-e131da7c1ca7";
-  const MY_EMAIL = "adityathosar59@gmail.com";
+  const MY_EMAIL = "hello@adityathosar.com";
   const form = document.getElementById("contact-form");
   const errorBox = document.getElementById("form-error");
   const note = document.getElementById("form-note");
