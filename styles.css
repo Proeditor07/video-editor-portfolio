@@ -250,7 +250,7 @@ button { font: inherit; color: inherit; }
 
 /* Reviews */
 .reviews { padding: clamp(72px, 10vw, 120px) 0; background: var(--mist); }
-.reviews-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(40px, 6vw, 88px); align-items: start; }
+.reviews-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(48px, 6vw, 88px) clamp(40px, 6vw, 88px); align-items: center; }
 .reviews-intro h2 { font-size: clamp(2.25rem, 5vw, 3.5rem); max-width: 9ch; }
 .reviews-intro > p { margin-top: 22px; color: var(--slate); max-width: 32em; }
 .stats { display: grid; grid-template-columns: repeat(3, max-content); gap: 28px 56px; margin: 44px 0 0; }
@@ -266,7 +266,7 @@ button { font: inherit; color: inherit; }
 .digit-reel { display: flex; flex-direction: column; transition: transform 1.8s cubic-bezier(.2, .8, .2, 1); }
 .digit-reel span { display: block; height: 1.1em; }
 
-.quotes { display: grid; gap: 24px; }
+.quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; grid-column: 1 / -1; align-items: start; }
 .quote {
   margin: 0; background: var(--paper); border-radius: var(--r-panel);
   padding: clamp(28px, 4vw, 40px); position: relative;
@@ -296,7 +296,6 @@ button { font: inherit; color: inherit; }
 }
 /* Coming back from the full review: that review stays fully highlighted */
 .quote.is-read .hl-line { background-size: 100% 78%; transition: none; }
-.quote:nth-child(2) { margin-left: clamp(0px, 5vw, 56px); }
 .quote blockquote { margin: 0; }
 .quote p { font-size: 1.1875rem; line-height: 1.55; }
 .quote figcaption { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
@@ -421,7 +420,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
   .stats { gap: 22px 24px; }
   .stats dd { font-size: 2rem; }
   .contact-form { grid-template-columns: 1fr; }
-  .quote:nth-child(2) { margin-left: 0; }
+  .quotes { grid-template-columns: 1fr; }
   .btn { width: 100%; }
   .site-nav .btn { width: auto; }
 }
@@ -473,3 +472,104 @@ html.custom-cursor input[type="url"], html.custom-cursor textarea { cursor: text
 .cursor .cur-hand { display: none; }
 .cursor.is-pointer .cur-arrow { display: none; }
 .cursor.is-pointer .cur-hand { display: inline; }
+
+/* Video reviews: a native scroll-snap slider with hand-drawn wiggling arrows */
+.vreviews { position: relative; min-width: 0; padding: 0 76px 40px; }
+.reviews-grid > * { min-width: 0; }
+.vr-track {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  scrollbar-width: none; border-radius: var(--r-panel);
+}
+.vr-track::-webkit-scrollbar { display: none; }
+.vr-slide { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: start; }
+.vr-who { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.vr-who img { width: 56px; height: 56px; border-radius: 50%; flex: none; }
+.vr-who a { color: var(--ink); text-decoration: none; }
+.vr-who a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.vr-who strong { display: block; font-size: 1.1875rem; }
+.vr-who span span { color: var(--slate); font-size: .9375rem; }
+.vr-frame { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-panel); overflow: hidden; background: var(--ink); box-shadow: 0 28px 50px -30px rgba(22, 26, 46, .55); }
+.vr-play {
+  position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; margin: -39px 0 0 -39px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--red); cursor: pointer;
+  box-shadow: 0 14px 30px -10px rgba(229, 35, 46, .6);
+  transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background .2s;
+}
+.vr-play::after {
+  content: ""; position: absolute; left: 31px; top: 25px;
+  border-left: 21px solid var(--paper); border-top: 14px solid transparent; border-bottom: 14px solid transparent;
+}
+.vr-play:hover { transform: scale(1.1); background: var(--red-press); }
+.vr-play:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
+.vr-frame.is-started .vr-play { display: none; }
+.vr-frame video { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--ink); }
+
+.vr-arrow {
+  position: absolute; top: calc(50% + 17px); z-index: 2;
+  width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--paper); color: var(--red); cursor: pointer;
+  box-shadow: 0 10px 24px -12px rgba(22, 26, 46, .45);
+  display: grid; place-items: center;
+  transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), opacity .2s;
+}
+.vr-prev { left: 0; }
+.vr-next { right: 0; }
+.vr-arrow { --x: 0%; transform: translate(var(--x), -50%); }
+.vr-arrow:hover { transform: translate(var(--x), -50%) scale(1.1); }
+.vr-arrow:active { transform: translate(var(--x), -50%) scale(.92); }
+.vr-arrow:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.vr-arrow[disabled] { opacity: .35; cursor: default; }
+.vr-arrow svg { width: 32px; height: 32px; overflow: visible; }
+.vr-arrow path { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+/* The wiggle: about once every 12 seconds the arrow nudges toward where it goes,
+   with a little hand-drawn wobble (the wobble itself still takes under a second) */
+.vr-prev svg { animation: nudge-prev 12s ease-in-out infinite; }
+.vr-next svg { animation: nudge-next 12s ease-in-out .4s infinite; }
+.vr-prev:hover svg { animation: nudge-prev-now .9s ease-in-out infinite; }
+.vr-next:hover svg { animation: nudge-next-now .9s ease-in-out infinite; }
+.vr-arrow[disabled] svg { animation: none; }
+@keyframes nudge-next {
+  0%, 92%, 100% { transform: translateX(0) rotate(0); }
+  93.6% { transform: translateX(4px) rotate(-7deg); }
+  95.2% { transform: translateX(1px) rotate(5deg); }
+  96.8% { transform: translateX(3px) rotate(-3deg); }
+}
+@keyframes nudge-prev {
+  0%, 92%, 100% { transform: translateX(0) rotate(0); }
+  93.6% { transform: translateX(-4px) rotate(7deg); }
+  95.2% { transform: translateX(-1px) rotate(-5deg); }
+  96.8% { transform: translateX(-3px) rotate(3deg); }
+}
+@keyframes nudge-next-now {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(4px) rotate(-7deg); }
+  50% { transform: translateX(1px) rotate(5deg); }
+  75% { transform: translateX(3px) rotate(-3deg); }
+}
+@keyframes nudge-prev-now {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-4px) rotate(7deg); }
+  50% { transform: translateX(-1px) rotate(-5deg); }
+  75% { transform: translateX(-3px) rotate(3deg); }
+}
+.vr-dots { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 8px; }
+.vr-dots button { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 99px; background: #c9ccd6; cursor: pointer; transition: width .25s, background .25s; }
+.vr-dots button[aria-current="true"] { width: 28px; background: var(--red); }
+.vr-dots button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* Bigger tap area for the dots without making them look bigger */
+.vr-dots button { position: relative; }
+.vr-dots button::after { content: ""; position: absolute; inset: -12px -4px; }
+
+@media (max-width: 560px) {
+  .vreviews { padding: 0 0 40px; }
+  .vr-arrow { width: 44px; height: 44px; }
+  .vr-prev { left: 10px; }
+  .vr-next { right: 10px; }
+  .vr-arrow svg { width: 26px; height: 26px; }
+  .vr-play { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+  .vr-play::after { left: 24px; top: 19px; border-left-width: 17px; border-top-width: 11px; border-bottom-width: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vr-track { scroll-behavior: auto; }
+  .vr-arrow svg { animation: none !important; }
+}

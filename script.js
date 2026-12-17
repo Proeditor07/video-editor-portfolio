@@ -98,6 +98,65 @@
     });
   });
 
+  /* Video reviews slider */
+  const vr = document.querySelector(".vreviews");
+  if (vr) {
+    const track = vr.querySelector(".vr-track");
+    const slides = [...vr.querySelectorAll(".vr-slide")];
+    const dots = [...vr.querySelectorAll(".vr-dots button")];
+    const prev = vr.querySelector(".vr-prev");
+    const next = vr.querySelector(".vr-next");
+    let current = 0;
+    const show = (i) => {
+      current = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, k) => { if (k !== current) s.querySelector("video").pause(); });
+      track.scrollTo({ left: current * track.clientWidth, behavior: reduceMotion ? "auto" : "smooth" });
+      update();
+    };
+    const update = () => {
+      dots.forEach((d, k) => d.setAttribute("aria-current", String(k === current)));
+      prev.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+    };
+    prev.addEventListener("click", () => show(current - 1));
+    next.addEventListener("click", () => show(current + 1));
+    dots.forEach((d, k) => d.addEventListener("click", () => show(k)));
+    vr.addEventListener("keydown", (e) => {
+      if (e.target.closest("video")) return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); show(current - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); show(current + 1); }
+    });
+    // Swiping on touch screens moves the track: keep the dots and arrows in step
+    let settle;
+    track.addEventListener("scroll", () => {
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        if (i !== current) {
+          slides[current].querySelector("video").pause();
+          current = i;
+          update();
+        }
+      }, 120);
+    }, { passive: true });
+    // Big play button first; the video's own controls appear once it starts
+    slides.forEach((s) => {
+      const video = s.querySelector("video");
+      const frame = s.querySelector(".vr-frame");
+      s.querySelector(".vr-play").addEventListener("click", () => {
+        frame.classList.add("is-started");
+        video.controls = true;
+        video.play().catch(() => {});
+        video.focus();
+      });
+    });
+    // Only one review plays at a time
+    slides.forEach((s) => s.querySelector("video").addEventListener("play", (e) => {
+      slides.forEach((o) => { const v = o.querySelector("video"); if (v !== e.target) v.pause(); });
+    }));
+    update();
+  }
+
   /* Video player */
   const player = document.getElementById("player");
   const frame = player.querySelector(".player-frame");
@@ -479,6 +538,11 @@
 
     cursorCtl.pause = disable;
     cursorCtl.resume = enable;
+    // A fullscreen video shows only the video, so give the normal cursor back
+    document.addEventListener("fullscreenchange", () => {
+      if (document.fullscreenElement) disable();
+      else if (!document.getElementById("player").open) enable();
+    });
     enable();
   }
 })();
