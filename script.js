@@ -43,6 +43,40 @@
     }
   };
 
+  /* Eased scroll to a section. The browser's own smooth scroll feels stiff and
+     linear on phones, so this eases in, glides, and settles gently. It aims at
+     the section afresh each frame (so late-loading images can't throw it off)
+     and stops the moment the visitor touches or scrolls the page themselves. */
+  let scrollRun = 0;
+  const scrollToSection = (el) => {
+    const root = document.documentElement;
+    const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    const destination = () =>
+      Math.min(el.getBoundingClientRect().top + window.scrollY - offset, root.scrollHeight - window.innerHeight);
+    if (reduceMotion) { window.scrollTo(0, destination()); return; }
+    const run = ++scrollRun;
+    const start = window.scrollY;
+    const distance = Math.abs(destination() - start);
+    const duration = Math.min(1300, Math.max(550, 420 + distance * 0.22));
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const stop = () => { scrollRun++; };
+    const cleanup = () => {
+      root.style.scrollBehavior = "";
+      ["wheel", "touchstart", "keydown"].forEach((t) => window.removeEventListener(t, stop));
+    };
+    root.style.scrollBehavior = "auto";
+    ["wheel", "touchstart", "keydown"].forEach((t) => window.addEventListener(t, stop, { passive: true }));
+    const t0 = performance.now();
+    const frame = (now) => {
+      if (run !== scrollRun) { cleanup(); return; }
+      const t = Math.min(1, (now - t0) / duration);
+      window.scrollTo(0, start + (destination() - start) * ease(t));
+      if (t < 1) requestAnimationFrame(frame);
+      else { scrollRun++; cleanup(); }
+    };
+    requestAnimationFrame(frame);
+  };
+
   /* In-page links (nav, hero buttons): smooth scroll straight away, every time,
      even when the address already ends in that section's name */
   document.querySelectorAll('a[href^="#"]:not(.service-link)').forEach((link) => {
@@ -50,7 +84,7 @@
     if (!target) return;
     link.addEventListener("click", (e) => {
       e.preventDefault();
-      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      scrollToSection(target);
       history.replaceState(null, "", link.getAttribute("href"));
     });
   });
@@ -93,7 +127,7 @@
     link.addEventListener("click", (e) => {
       e.preventDefault();
       document.querySelector(`.filter[data-filter="${link.dataset.show}"]`).click();
-      document.getElementById("work").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      scrollToSection(document.getElementById("work"));
       history.replaceState(null, "", "#work");
     });
   });
@@ -122,7 +156,7 @@
     next.addEventListener("click", () => show(current + 1));
     dots.forEach((d, k) => d.addEventListener("click", () => show(k)));
     vr.addEventListener("keydown", (e) => {
-      if (e.target.closest("video")) return;
+      if (e.target.closest(".vr-frame")) return;
       if (e.key === "ArrowLeft") { e.preventDefault(); show(current - 1); }
       if (e.key === "ArrowRight") { e.preventDefault(); show(current + 1); }
     });
@@ -139,16 +173,126 @@
         }
       }, 120);
     }, { passive: true });
-    // Big play button first; the video's own controls appear once it starts
+    // Big play button first, then our own controls. The browser's built-in
+    // controls always show the system cursor, so these replace them and the
+    // hand-drawn cursor works on them like everywhere else.
+    const ICONS = {
+      play: '<path class="fill" d="M8 5.2v13.6L19.2 12z"/>',
+      pause: '<path class="fill" d="M6.8 5h3.6v14H6.8zM13.6 5h3.6v14h-3.6z"/>',
+      sound: '<path class="fill" d="M3.5 9.3h3.8L12 5.2v13.6l-4.7-4.1H3.5z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/>',
+      muted: '<path class="fill" d="M3.5 9.3h3.8L12 5.2v13.6l-4.7-4.1H3.5z"/><path d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/>',
+      full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+      exit: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+    };
+    const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+    const clock = (s) => {
+      s = Math.max(0, Math.floor(s || 0));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+    const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+
     slides.forEach((s) => {
       const video = s.querySelector("video");
       const frame = s.querySelector(".vr-frame");
+      const bar = document.createElement("div");
+      bar.className = "vr-bar";
+      bar.innerHTML = `
+        <button type="button" class="vr-btn vr-toggle"></button>
+        <span class="vr-time">0:00 / 0:00</span>
+        <div class="vr-seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="vr-fill"></span></div>
+        <button type="button" class="vr-btn vr-mute"></button>
+        <button type="button" class="vr-btn vr-full"></button>`;
+      frame.append(bar);
+      const toggle = bar.querySelector(".vr-toggle");
+      const time = bar.querySelector(".vr-time");
+      const seek = bar.querySelector(".vr-seek");
+      const fill = bar.querySelector(".vr-fill");
+      const mute = bar.querySelector(".vr-mute");
+      const full = bar.querySelector(".vr-full");
+
+      const paintPlay = () => {
+        toggle.innerHTML = icon(video.paused ? "play" : "pause");
+        toggle.setAttribute("aria-label", video.paused ? "Play" : "Pause");
+      };
+      const paintMute = () => {
+        mute.innerHTML = icon(video.muted ? "muted" : "sound");
+        mute.setAttribute("aria-label", video.muted ? "Turn sound on" : "Mute");
+      };
+      const paintFull = () => {
+        const on = fsElement() === frame;
+        full.innerHTML = icon(on ? "exit" : "full");
+        full.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+      };
+      const paintTime = () => {
+        const d = video.duration || 0;
+        fill.style.width = d ? `${(video.currentTime / d) * 100}%` : "0%";
+        time.textContent = `${clock(video.currentTime)} / ${clock(d)}`;
+        seek.setAttribute("aria-valuemax", String(Math.floor(d)));
+        seek.setAttribute("aria-valuenow", String(Math.floor(video.currentTime)));
+        seek.setAttribute("aria-valuetext", `${clock(video.currentTime)} of ${clock(d)}`);
+      };
+      paintPlay(); paintMute(); paintFull();
+
+      // Keep the progress bar gliding while it plays (timeupdate alone is jumpy)
+      let raf = 0;
+      const loop = () => { paintTime(); raf = requestAnimationFrame(loop); };
+      video.addEventListener("play", () => { paintPlay(); cancelAnimationFrame(raf); loop(); wake(); });
+      video.addEventListener("pause", () => { paintPlay(); cancelAnimationFrame(raf); paintTime(); frame.classList.remove("is-idle"); });
+      video.addEventListener("ended", () => { frame.classList.remove("is-idle"); });
+      ["loadedmetadata", "timeupdate", "seeked"].forEach((t) => video.addEventListener(t, paintTime));
+      video.addEventListener("volumechange", paintMute);
+
+      const playPause = () => (video.paused ? video.play().catch(() => {}) : video.pause());
       s.querySelector(".vr-play").addEventListener("click", () => {
         frame.classList.add("is-started");
-        video.controls = true;
         video.play().catch(() => {});
-        video.focus();
+        toggle.focus({ preventScroll: true });
       });
+      toggle.addEventListener("click", playPause);
+      video.addEventListener("click", () => { if (frame.classList.contains("is-started")) playPause(); });
+      mute.addEventListener("click", () => { video.muted = !video.muted; });
+
+      full.addEventListener("click", () => {
+        if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else if (frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
+        else if (frame.webkitRequestFullscreen) frame.webkitRequestFullscreen();
+        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); // iPhone
+      });
+      ["fullscreenchange", "webkitfullscreenchange"].forEach((t) => document.addEventListener(t, paintFull));
+
+      // Seek by clicking or dragging along the bar, or with the arrow keys
+      const seekTo = (clientX) => {
+        const r = seek.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+        if (video.duration) { video.currentTime = ratio * video.duration; paintTime(); }
+      };
+      seek.addEventListener("pointerdown", (e) => {
+        try { seek.setPointerCapture(e.pointerId); } catch {}
+        seek.classList.add("is-dragging");
+        seekTo(e.clientX);
+      });
+      seek.addEventListener("pointermove", (e) => { if (seek.hasPointerCapture(e.pointerId)) seekTo(e.clientX); });
+      const endDrag = () => seek.classList.remove("is-dragging");
+      seek.addEventListener("pointerup", endDrag);
+      seek.addEventListener("pointercancel", endDrag);
+      seek.addEventListener("keydown", (e) => {
+        const steps = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 };
+        if (e.key in steps) video.currentTime = Math.min(video.duration || 0, Math.max(0, video.currentTime + steps[e.key]));
+        else if (e.key === "Home") video.currentTime = 0;
+        else if (e.key === "End") video.currentTime = video.duration || 0;
+        else return;
+        e.preventDefault();
+        paintTime();
+      });
+
+      // While it plays, the controls tuck away after a moment without movement
+      let idle;
+      const wake = () => {
+        frame.classList.remove("is-idle");
+        clearTimeout(idle);
+        idle = setTimeout(() => { if (!video.paused) frame.classList.add("is-idle"); }, 2500);
+      };
+      ["pointermove", "pointerdown", "keydown"].forEach((t) => frame.addEventListener(t, wake, { passive: true }));
     });
     // Only one review plays at a time
     slides.forEach((s) => s.querySelector("video").addEventListener("play", (e) => {
@@ -509,7 +653,7 @@
     const stopBoil = () => { clearInterval(boilTimer); boilTimer = null; };
 
     const TEXT_FIELDS = 'input[type="text"], input[type="email"], input[type="url"], textarea';
-    const CLICKABLE = 'a, button, label, summary, [role="button"], select, .check';
+    const CLICKABLE = 'a, button, label, summary, [role="button"], [role="slider"], select, .check';
 
     const show = (v) => {
       el.classList.toggle("is-visible", v);

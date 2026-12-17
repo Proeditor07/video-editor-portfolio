@@ -503,6 +503,44 @@ html.custom-cursor input[type="url"], html.custom-cursor textarea { cursor: text
 .vr-play:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
 .vr-frame.is-started .vr-play { display: none; }
 .vr-frame video { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--ink); }
+.vr-frame:fullscreen { border-radius: 0; aspect-ratio: auto; box-shadow: none; }
+
+/* Our own video controls (the browser's built-in ones ignore the custom cursor) */
+.vr-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  display: flex; align-items: center; gap: 8px;
+  padding: 36px 14px 10px;
+  background: linear-gradient(to top, rgba(22, 26, 46, .82), rgba(22, 26, 46, 0));
+  color: #fff;
+  opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility .3s;
+}
+.vr-frame.is-started .vr-bar { opacity: 1; visibility: visible; }
+.vr-frame.is-started.is-idle .vr-bar { opacity: 0; visibility: hidden; }
+.vr-frame.is-started:has(:focus-visible) .vr-bar { opacity: 1; visibility: visible; }
+.vr-btn {
+  flex: none; display: grid; place-items: center; width: 38px; height: 38px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: inherit;
+  transition: background .2s, transform .2s cubic-bezier(.3, 1.6, .5, 1);
+}
+.vr-btn:hover { background: rgba(255, 255, 255, .16); transform: scale(1.08); }
+.vr-btn:active { transform: scale(.92); }
+.vr-btn:focus-visible, .vr-seek:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.vr-btn svg { width: 22px; height: 22px; overflow: visible; }
+.vr-btn path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.vr-btn path.fill { fill: currentColor; stroke-width: 1.2; }
+.vr-time { flex: none; min-width: 84px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vr-seek { position: relative; flex: 1; height: 24px; border-radius: 99px; touch-action: none; }
+.vr-seek::before, .vr-fill {
+  content: ""; position: absolute; left: 0; top: 50%; height: 5px; margin-top: -2.5px; border-radius: 99px;
+}
+.vr-seek::before { right: 0; background: rgba(255, 255, 255, .3); }
+.vr-fill { width: 0; background: var(--red); }
+.vr-fill::after {
+  content: ""; position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+  transform: scale(0); transition: transform .2s cubic-bezier(.3, 1.6, .5, 1);
+}
+.vr-seek:hover .vr-fill::after, .vr-seek:focus-visible .vr-fill::after, .vr-seek.is-dragging .vr-fill::after { transform: scale(1); }
 
 .vr-arrow {
   position: absolute; top: calc(50% + 17px); z-index: 2;
@@ -567,6 +605,11 @@ html.custom-cursor input[type="url"], html.custom-cursor textarea { cursor: text
   .vr-next { right: 10px; }
   .vr-arrow svg { width: 26px; height: 26px; }
   .vr-play { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+  .vr-bar { gap: 2px; padding: 28px 6px 4px; }
+  .vr-btn { width: 34px; height: 34px; }
+  .vr-btn svg { width: 19px; height: 19px; }
+  .vr-time { min-width: 0; margin-right: 6px; font-size: 12px; }
+  .vr-fill::after { transform: scale(1); }
   .vr-play::after { left: 24px; top: 19px; border-left-width: 17px; border-top-width: 11px; border-bottom-width: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
