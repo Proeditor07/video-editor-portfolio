@@ -53,7 +53,7 @@
     const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
     const destination = () =>
       Math.min(el.getBoundingClientRect().top + window.scrollY - offset, root.scrollHeight - window.innerHeight);
-    if (reduceMotion) { window.scrollTo(0, destination()); return; }
+    if (reduceMotion) { window.scrollTo(0, destination()); return 0; }
     const run = ++scrollRun;
     const start = window.scrollY;
     const distance = Math.abs(destination() - start);
@@ -75,6 +75,7 @@
       else { scrollRun++; cleanup(); }
     };
     requestAnimationFrame(frame);
+    return duration;
   };
 
   /* In-page links (nav, hero buttons): smooth scroll straight away, every time,
@@ -109,8 +110,14 @@
   /* Work filters */
   const filters = document.querySelectorAll(".filter");
   const items = document.querySelectorAll(".work-item");
+  const workSection = document.getElementById("work");
+  const workGrid = document.querySelector(".work-grid");
+  const shortsShelf = document.querySelector(".shorts");
+  let revealDelay = 0; // set by the service cards so the reveal waits for the scroll
   filters.forEach((btn) => {
     btn.addEventListener("click", () => {
+      const wait = revealDelay;
+      revealDelay = 0;
       const cat = btn.dataset.filter;
       filters.forEach((b) => {
         const on = b === btn;
@@ -118,16 +125,66 @@
         b.setAttribute("aria-pressed", String(on));
       });
       items.forEach((item) => { item.hidden = cat !== "all" && item.dataset.cat !== cat; });
+      workSection.dataset.view = cat;
+      workGrid.hidden = cat === "short";
+      shortsShelf.hidden = cat === "long";
+      shortsShelf.querySelector(".shorts-row").scrollLeft = 0;
+      // The videos that stay come back in with a soft blur, one after another
+      const shown = [...items].filter((item) => !item.hidden);
+      shown.forEach((item, i) => {
+        item.classList.add("is-in");
+        item.style.removeProperty("--d");
+        if (reduceMotion || !item.animate) return;
+        item.getAnimations().forEach((a) => a.cancel());
+        item.animate(
+          [
+            { opacity: 0, filter: "blur(10px)", transform: "translateY(14px) scale(.98)" },
+            { opacity: 1, filter: "blur(0)", transform: "none" },
+          ],
+          { duration: 520, delay: wait + i * 60, easing: "cubic-bezier(.2, .7, .2, 1)", fill: "backwards" }
+        );
+      });
     });
   });
+
+  /* Recent edits: each row rises in as it scrolls into view, its videos
+     a beat apart from left to right */
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    workSection.classList.add("will-reveal");
+    const shortItems = [...document.querySelectorAll(".short-item")];
+    const rowIo = new IntersectionObserver((entries) => {
+      const arriving = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+      // The Shorts shelf comes in as one row, including cards still off to the side on phones
+      if (arriving.some((item) => item.classList.contains("short-item"))) {
+        shortItems.forEach((item) => { if (!item.classList.contains("is-in") && !arriving.includes(item)) arriving.push(item); });
+      }
+      if (!arriving.length) return;
+      const rows = new Map();
+      arriving.forEach((item) => {
+        const top = item.offsetTop;
+        if (!rows.has(top)) rows.set(top, []);
+        rows.get(top).push(item);
+      });
+      [...rows.keys()].sort((a, b) => a - b).forEach((top, r) => {
+        rows.get(top).sort((a, b) => a.offsetLeft - b.offsetLeft).forEach((item, k) => {
+          item.style.setProperty("--d", `${r * 180 + k * 110}ms`);
+          item.classList.add("is-in");
+          rowIo.unobserve(item);
+        });
+      });
+    }, { threshold: 0.2, rootMargin: "0px 0px -8% 0px" });
+    items.forEach((item) => rowIo.observe(item));
+  }
 
   /* Service cards: hovering pops the card (CSS); clicking jumps to Recent edits
      with that filter on */
   document.querySelectorAll(".service-link").forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
+      // Start the glide first, then hold the blur reveal until it has nearly arrived
+      const glide = scrollToSection(document.getElementById("work"));
+      revealDelay = Math.max(0, glide - 250);
       document.querySelector(`.filter[data-filter="${link.dataset.show}"]`).click();
-      scrollToSection(document.getElementById("work"));
       history.replaceState(null, "", "#work");
     });
   });
@@ -316,6 +373,7 @@
       e.preventDefault();
       lastTrigger = btn;
       title.textContent = btn.dataset.title;
+      player.classList.toggle("is-vertical", btn.hasAttribute("data-vertical"));
       const iframe = document.createElement("iframe");
       iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.video}?autoplay=1&rel=0`;
       iframe.title = btn.dataset.title;
