@@ -660,6 +660,113 @@
     }
   });
 
+  /* Headline eyes: the pupils look toward the cursor (or a tap), wander on touch
+     screens, and the outlines "boil" like the hand-drawn cursor */
+  const eyesSvg = document.querySelector(".eyes svg");
+  if (eyesSvg) {
+    const pupils = [...eyesSvg.querySelectorAll(".pupil")];
+    const balls = [...eyesSvg.querySelectorAll(".eye-ball")];
+    const gaze = pupils.map(() => ({ x: 0, y: 0, tx: 0, ty: 0 }));
+    const face = eyesSvg.parentElement;
+    const lines = [...eyesSvg.querySelectorAll(".eye-ball, .eye-rim, .brow, .mouth, .qmark")];
+    // The face reacts to what the cursor is on: its own face, the hero buttons or the photo
+    const MOODS = [
+      [".portrait", "nervous"],
+      ['a.btn[href="#contact"]', "beam"],
+      ['.hero a.btn[href="#work"]', "grin"],
+    ];
+    const TILTS = { curious: 9, grin: 5, confused: -7, beam: 0, nervous: 3 }; // degrees, matching styles.css
+    let mood = "curious", moodTimer = null;
+    const setMood = (m) => { if (m !== mood) { mood = m; face.dataset.mood = m; } };
+    // Is the cursor on the face (with a little room around it)?
+    const onFace = (x, y) => {
+      const r = eyesSvg.getBoundingClientRect(), pad = r.width * 0.3;
+      return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
+    };
+    const moodFor = (target, x, y) => {
+      if (x !== undefined && onFace(x, y)) return "confused";
+      const match = target instanceof Element && MOODS.find(([sel]) => target.closest(sel));
+      return match ? match[1] : "curious";
+    };
+    let pointer = null, raf = 0;
+
+    const aimAt = (px, py) => {
+      const box = eyesSvg.getBoundingClientRect();
+      const units = 120 / box.width; // svg units per screen pixel
+      // The face is drawn tilted (more when curious), so turn the aim back by the same amount
+      const TILT = (TILTS[mood] * Math.PI) / 180;
+      balls.forEach((ball, i) => {
+        const b = ball.getBoundingClientRect();
+        const dx = px - (b.left + b.width / 2), dy = py - (b.top + b.height / 2);
+        const dist = Math.hypot(dx, dy) || 1;
+        // Close to the eye the pupil moves part way; further off it presses to the edge
+        const reach = Math.min(1, (dist * units) / 70) * Number(pupils[i].dataset.r);
+        const ux = dx / dist, uy = dy / dist;
+        gaze[i].tx = (ux * Math.cos(TILT) - uy * Math.sin(TILT)) * reach;
+        gaze[i].ty = (ux * Math.sin(TILT) + uy * Math.cos(TILT)) * reach;
+      });
+    };
+    const step = () => {
+      raf = 0;
+      if (pointer) { aimAt(pointer[0], pointer[1]); pointer = null; }
+      let moving = false;
+      gaze.forEach((g, i) => {
+        const ease = reduceMotion ? 1 : 0.22;
+        g.x += (g.tx - g.x) * ease;
+        g.y += (g.ty - g.y) * ease;
+        if (Math.abs(g.tx - g.x) > 0.05 || Math.abs(g.ty - g.y) > 0.05) moving = true;
+        pupils[i].setAttribute("transform", `translate(${g.x.toFixed(2)} ${g.y.toFixed(2)})`);
+      });
+      if (moving) raf = requestAnimationFrame(step);
+    };
+    const look = (x, y) => { pointer = [x, y]; if (!raf) raf = requestAnimationFrame(step); };
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      look(e.clientX, e.clientY);
+      setMood(moodFor(e.target, e.clientX, e.clientY));
+    }, { passive: true });
+    document.documentElement.addEventListener("mouseleave", () => setMood("curious"));
+    // Keyboard users get the same reactions when they tab to the buttons
+    document.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) setMood(moodFor(e.target)); });
+    document.addEventListener("focusout", () => setMood("curious"));
+    window.addEventListener("pointerdown", (e) => {
+      look(e.clientX, e.clientY);
+      // On touch screens a tap shows the reaction for a moment
+      if (e.pointerType === "mouse") return;
+      const m = moodFor(e.target, e.clientX, e.clientY);
+      if (m === "curious") return;
+      setMood(m);
+      clearTimeout(moodTimer);
+      moodTimer = setTimeout(() => setMood("curious"), 1800);
+    }, { passive: true });
+
+    // Touch screens have no cursor to follow: let the eyes glance around now and then
+    let heroVisible = true, wanderTimer = null, boilTimer = null, boilFrame = 0;
+    const wander = () => {
+      const box = eyesSvg.getBoundingClientRect();
+      const angle = Math.random() * Math.PI * 2;
+      const far = 60 + Math.random() * 200;
+      look(box.left + box.width / 2 + Math.cos(angle) * far, box.top + box.height / 2 + Math.sin(angle) * far);
+    };
+    const boil = () => {
+      boilFrame = (boilFrame + 1) % 3;
+      lines.forEach((l) => l.setAttribute("filter", `url(#eye-boil-${boilFrame})`));
+    };
+    const setRunning = (on) => {
+      clearInterval(wanderTimer); clearInterval(boilTimer); wanderTimer = boilTimer = null;
+      if (!on || reduceMotion) return;
+      boilTimer = setInterval(boil, 125);
+      if (!window.matchMedia("(hover: hover)").matches) wanderTimer = setInterval(wander, 2400);
+    };
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        heroVisible = entry.isIntersecting;
+        setRunning(heroVisible && !document.hidden);
+      }).observe(eyesSvg);
+    } else setRunning(true);
+    document.addEventListener("visibilitychange", () => setRunning(heroVisible && !document.hidden));
+  }
+
   /* Footer year */
   const year = document.querySelector("[data-year]");
   if (year) year.textContent = new Date().getFullYear();
