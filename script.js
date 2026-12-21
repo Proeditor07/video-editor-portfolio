@@ -230,6 +230,50 @@
         }
       }, 120);
     }, { passive: true });
+    // The big play button pops like the ones on the work cards: 1.5 s after the
+    // reviews scroll into view, 6 s later, 6 s after that, then every 12 s.
+    // The arrows get a similar nudge on their own timer (below).
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      let popTimer;
+      const popPlay = () => {
+        if (document.hidden) return;
+        const frame = slides[current].querySelector(".vr-frame");
+        const btn = frame.querySelector(".vr-play");
+        if (frame.classList.contains("is-started") || btn.matches(":hover")) return;
+        btn.classList.remove("is-pop");
+        void btn.offsetWidth;
+        btn.classList.add("is-pop");
+      };
+      vr.querySelectorAll(".vr-play").forEach((b) => b.addEventListener("animationend", (e) => {
+        if (e.target === b) b.classList.remove("is-pop");
+      }));
+      // The arrows wiggle toward where they go: 10.5 s in, then halfway between the
+      // play button pops (19.5 s, 31.5 s, ...) so the two never move together
+      const arrows = [prev, next];
+      let wiggleTimer;
+      const wiggle = () => {
+        if (document.hidden) return;
+        arrows.forEach((a) => {
+          if (a.disabled || a.matches(":hover")) return;
+          a.classList.remove("is-wiggle");
+          void a.offsetWidth;
+          a.classList.add("is-wiggle");
+        });
+      };
+      arrows.forEach((a) => a.addEventListener("animationend", (e) => {
+        if (e.target === a) a.classList.remove("is-wiggle");
+      }));
+      // Runs fn after each wait in turn, then keeps repeating the last wait
+      const every = (gaps, fn, setTimer) => {
+        setTimer(setTimeout(() => { fn(); every(gaps.length > 1 ? gaps.slice(1) : gaps, fn, setTimer); }, gaps[0]));
+      };
+      new IntersectionObserver(([entry]) => {
+        clearTimeout(popTimer); clearTimeout(wiggleTimer);
+        if (!entry.isIntersecting) return;
+        every([1500, 6000, 6000, 12000], popPlay, (t) => (popTimer = t));
+        every([10500, 9000, 12000], wiggle, (t) => (wiggleTimer = t));
+      }, { threshold: 0.6 }).observe(track);
+    }
     // Big play button first, then our own controls. The browser's built-in
     // controls always show the system cursor, so these replace them and the
     // hand-drawn cursor works on them like everywhere else.
@@ -765,6 +809,37 @@
       }).observe(eyesSvg);
     } else setRunning(true);
     document.addEventListener("visibilitychange", () => setRunning(heroVisible && !document.hidden));
+  }
+
+  /* Play buttons on long-form cards: every 3 seconds one card on screen pops,
+     so visitors notice the thumbnails are videos they can play. */
+  const plays = [...document.querySelectorAll(".work-grid .play")];
+  if (plays.length && !reduceMotion) {
+    const onScreen = new Set();
+    let lastPop = null;
+    if ("IntersectionObserver" in window) {
+      const playObserver = new IntersectionObserver((entries) => {
+        entries.forEach((e) => (e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target)));
+      }, { threshold: 0.6 });
+      plays.forEach((p) => playObserver.observe(p.closest(".thumb")));
+    }
+    plays.forEach((p) => p.addEventListener("animationend", (e) => {
+      if (e.target === p) p.classList.remove("is-pop");
+    }));
+    setInterval(() => {
+      if (document.hidden) return;
+      const choices = plays.filter((p) => {
+        const thumb = p.closest(".thumb");
+        return onScreen.has(thumb) && !thumb.closest(".work-item").hidden && !p.closest(".work-btn").matches(":hover");
+      });
+      const pool = choices.length > 1 ? choices.filter((p) => p !== lastPop) : choices;
+      if (!pool.length) return;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      pick.classList.remove("is-pop");
+      void pick.offsetWidth;
+      pick.classList.add("is-pop");
+      lastPop = pick;
+    }, 3000);
   }
 
   /* Footer year */
