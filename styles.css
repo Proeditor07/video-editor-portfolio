@@ -406,16 +406,93 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .contact-form button[disabled] { opacity: .7; cursor: progress; }
 .form-actions { display: flex; }
 
-/* Footer */
-.site-footer { background: var(--ink); color: var(--paper); padding: 48px 0; }
-.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
-.footer-name { font-weight: 800; font-size: 1.25rem; }
-.footer-name span { display: block; font-weight: 400; font-size: .9375rem; color: #a8adbf; }
-.socials { display: flex; flex-wrap: wrap; gap: 8px 22px; }
-.socials a { text-decoration: none; font-weight: 600; }
-.socials a:hover { color: var(--sun); }
-.copyright { color: #a8adbf; font-size: .9375rem; }
-.site-footer :focus-visible { outline-color: var(--sun); }
+/* Footer: a meadow under a summer sky. The canvas draws drifting clouds and grass
+   and flowers that sway in the breeze and bend away from the cursor (script.js).
+   The gradient behind it is what shows if the canvas can't draw. */
+.contact { padding-bottom: 0; } /* the footer's sky starts right under the contact box */
+.site-footer {
+  --fade: clamp(72px, 10vw, 120px); /* white fading into sky blue, where the contact section's spacing was */
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+  min-height: calc(var(--fade) + 226px); padding: calc(var(--fade) + 28px) 0 18px; color: var(--ink);
+  background: linear-gradient(180deg, #fff 0, #b9dcf6 calc(var(--fade) + 20px), #ddeffb 62%, #86c34e 62.2%, #2b6c1a 100%);
+}
+.meadow { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; }
+.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 24px; }
+.footer-name { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; }
+.footer-name span { display: block; font-weight: 500; font-size: 1rem; letter-spacing: 0; color: #22324a; }
+.socials { display: flex; flex-wrap: wrap; gap: 12px; }
+.socials a {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(255, 255, 255, .8); color: var(--ink);
+  box-shadow: 0 8px 18px -10px rgba(22, 26, 46, .55);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), background .2s, color .2s, box-shadow .2s;
+}
+.socials svg { width: 22px; height: 22px; fill: currentColor; }
+.socials a:hover, .socials a:focus-visible {
+  transform: translateY(-6px) scale(1.12) rotate(-6deg);
+  background: #fff; color: var(--brand, var(--red));
+  box-shadow: 0 14px 22px -10px rgba(22, 26, 46, .5);
+}
+.socials a:active { transform: translateY(-2px) scale(.96); }
+.copyright { text-align: right; color: #fff; font-size: .9375rem; font-weight: 500; text-shadow: 0 1px 2px rgba(10, 35, 5, .85), 0 0 12px rgba(10, 35, 5, .6); }
+.site-footer :focus-visible { outline-color: var(--ink); }
+@media (max-width: 640px) {
+  .site-footer { min-height: calc(var(--fade) + 290px); }
+  .footer-inner { flex-direction: column; align-items: flex-start; }
+}
+
+/* A man at an old computer out in the meadow, like the cover of a 90s software box.
+   He types away; hover (or tap) and he turns, waves, points at the social links,
+   then gets back to work. Rotations are around his shoulders, elbows and neck. */
+.worker {
+  position: absolute; z-index: 1; bottom: 4px; left: max(var(--gutter), (100% - var(--wrap)) / 2);
+  width: clamp(112px, 11.5vw, 142px); height: auto; overflow: visible; cursor: pointer;
+}
+.worker * { transform-box: view-box; }
+.w-arm-l { transform-origin: 58px 47px; transform: rotate(10deg); animation: type-l 1.1s ease-in-out infinite; }
+.w-arm-r { transform-origin: 82px 47px; transform: rotate(-10deg); animation: type-r 1.1s ease-in-out .35s infinite; }
+.w-arm-l .w-fore { transform-origin: 58px 60px; transform: rotate(-150deg); }
+.w-arm-r .w-fore { transform-origin: 82px 60px; transform: rotate(150deg); }
+.w-head { transform-origin: 70px 41px; animation: nod 4.6s ease-in-out infinite; }
+.w-glow { animation: flicker 2.3s steps(4) infinite; }
+.w-face, .w-finger { opacity: 0; }
+@keyframes type-l { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(14deg); } }
+@keyframes type-r { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(-14deg); } }
+@keyframes nod { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-2.5deg); } 65% { transform: rotate(1.5deg); } }
+@keyframes flicker { 0%, 100% { opacity: 1; } 50% { opacity: .75; } }
+
+.worker.is-waving .w-arm-r { animation: wave-arm 3.4s ease-in-out; }
+.worker.is-waving .w-arm-r .w-fore { animation: wave-fore 3.4s ease-in-out; }
+.worker.is-waving .w-head { animation: look 3.4s ease-in-out; }
+.worker.is-waving .w-face { animation: peek 3.4s ease-in-out; }
+.worker.is-waving .w-finger { animation: point 3.4s ease-in-out; }
+@keyframes wave-arm {
+  0% { transform: rotate(-10deg); }
+  12%, 50% { transform: rotate(-150deg); }
+  60%, 82% { transform: rotate(-88deg); }
+  94%, 100% { transform: rotate(-10deg); }
+}
+@keyframes wave-fore {
+  0% { transform: rotate(150deg); }
+  12% { transform: rotate(-15deg); }
+  20% { transform: rotate(25deg); }
+  28% { transform: rotate(-20deg); }
+  36% { transform: rotate(25deg); }
+  44% { transform: rotate(-15deg); }
+  50%, 82% { transform: rotate(0deg); }
+  94%, 100% { transform: rotate(150deg); }
+}
+@keyframes look { 0%, 100% { transform: rotate(0); } 10%, 86% { transform: rotate(9deg); } }
+@keyframes peek { 0%, 4%, 92%, 100% { opacity: 0; } 12%, 86% { opacity: 1; } }
+@keyframes point { 0%, 56%, 86%, 100% { opacity: 0; } 62%, 80% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .w-arm-l, .w-arm-r, .w-head, .w-glow { animation: none; }
+}
+@media (max-width: 640px) {
+  .worker { width: 100px; }
+}
 
 /* Video player */
 .player {

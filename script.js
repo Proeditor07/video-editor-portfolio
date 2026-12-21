@@ -842,6 +842,338 @@
     }, 3000);
   }
 
+  /* Footer meadow: clouds drift left to right over a grassy hill. The grass and
+     flowers sway in a breeze that rolls the same way, and the cursor acts as a
+     gust: whatever it passes bends away and springs back slowly. */
+  const meadow = document.querySelector(".meadow");
+  const meadowCtx = meadow && meadow.getContext && meadow.getContext("2d");
+  if (meadowCtx) {
+    const ctx = meadowCtx;
+    const footer = meadow.closest(".site-footer");
+    const topRow = footer.querySelector(".footer-inner");
+    const GREENS = ["#b4de78", "#93c957", "#73b33f", "#58a02f", "#418a24", "#2e711b"];
+    const STEM = "#3f7f22";
+    let W = 0, H = 0, DPR = 1, crest = 0, small = false, k = 1; // k scales the meadow to the footer's height
+    let sky, ground, blades, flowers, clouds, bands;
+    let t = 0, last = 0, raf = 0, visible = false;
+    const ptr = { x: -9999, y: -9999, lastX: null, vel: 0 };
+
+    // Seeded random numbers, so the meadow is laid out the same way on every visit
+    const seeded = (seed) => () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+    const hillY = (x) => {
+      const u = x / W;
+      // a broad mound; on a narrow phone it's flatter and wider so it doesn't turn into a peak
+      return crest + (H - crest) * (small ? 0.18 : 0.3) * (1 - Math.exp(-(((u - 0.46) / (small ? 0.75 : 0.42)) ** 2))) +
+        k * (5 * Math.sin(u * 9 + 1) + 3 * Math.sin(u * 23 + 2));
+    };
+    // The breeze: slow waves rolling left to right, with an occasional gust
+    const breeze = (x) =>
+      0.06 + 0.1 * Math.sin(t * 0.9 - x * 0.0055) + 0.045 * Math.sin(t * 2.3 - x * 0.016 + 1.7) +
+      0.08 * Math.max(0, Math.sin(t * 0.23 - x * 0.002)) ** 3;
+
+    const makeCloud = (rand) => {
+      const w = 340 + rand() * 280, h = w * (0.34 + rand() * 0.1), pad = h * 0.45;
+      const c = document.createElement("canvas");
+      c.width = Math.ceil(w); c.height = Math.ceil(h + pad);
+      const g = c.getContext("2d");
+      const puffs = [];
+      const n = 9 + Math.floor(rand() * 6);
+      for (let i = 0; i < n; i++) {
+        const p = (i + 0.5) / n;
+        const r = h * (0.15 + 0.2 * Math.sin(Math.PI * p)) * (0.85 + rand() * 0.3);
+        const cx = w * (0.12 + 0.76 * p) + (rand() - 0.5) * w * 0.05;
+        const cy = pad + h * 0.66 - r * (0.35 + rand() * 0.35);
+        puffs.push([cx, cy, r]);
+        for (let k = 0; k < 2; k++) {
+          const a = -Math.PI * (0.2 + rand() * 0.6);
+          puffs.push([cx + Math.cos(a) * r * 0.7, cy + Math.sin(a) * r * 0.7, r * (0.35 + rand() * 0.2)]);
+        }
+      }
+      puffs.forEach(([cx, cy, r]) => {
+        const gr = g.createRadialGradient(cx - r * 0.2, cy - r * 0.3, r * 0.05, cx, cy, r);
+        gr.addColorStop(0, "rgba(255,255,255,1)");
+        gr.addColorStop(0.55, "rgba(255,255,255,.93)");
+        gr.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = gr;
+        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+      });
+      // Shade the underside blue-grey, like real cumulus
+      g.globalCompositeOperation = "source-atop";
+      const shade = g.createLinearGradient(0, pad + h * 0.2, 0, c.height);
+      shade.addColorStop(0, "rgba(160,185,215,0)");
+      shade.addColorStop(1, "rgba(130,158,196,.6)");
+      g.fillStyle = shade; g.fillRect(0, 0, c.width, c.height);
+      return c;
+    };
+
+    const bladePath = (p, x, y, len, w, a) => {
+      const tx = x + Math.sin(a) * len, ty = y - Math.cos(a) * len;
+      const cx = x + Math.sin(a * 0.5) * len * 0.55, cy = y - Math.cos(a * 0.5) * len * 0.55;
+      p.moveTo(x - w, y);
+      p.quadraticCurveTo(cx - w * 0.4, cy, tx, ty);
+      p.quadraticCurveTo(cx + w * 0.4, cy, x + w, y);
+    };
+
+    // Everything that never moves (the hill and its short grass) is drawn once
+    const buildGround = (rand) => {
+      const c = document.createElement("canvas");
+      c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
+      const g = c.getContext("2d");
+      g.scale(DPR, DPR);
+      g.beginPath(); g.moveTo(0, H);
+      for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, hillY(x));
+      g.lineTo(W, H); g.closePath();
+      const fill = g.createLinearGradient(0, crest, 0, H);
+      fill.addColorStop(0, "#8fcb52"); fill.addColorStop(0.35, "#5aa532"); fill.addColorStop(1, "#22591a");
+      g.fillStyle = fill; g.fill();
+      g.save(); g.clip();
+      const sun = g.createRadialGradient(W * 0.32, crest, 10, W * 0.32, crest, W * 0.55);
+      sun.addColorStop(0, "rgba(225,255,170,.35)"); sun.addColorStop(1, "rgba(225,255,170,0)");
+      g.fillStyle = sun; g.fillRect(0, 0, W, H);
+      g.restore();
+      const paths = GREENS.map(() => new Path2D());
+      const count = Math.round((W * (H - crest)) / (small ? 26 : 18));
+      for (let i = 0; i < count; i++) {
+        const x = rand() * W, top = hillY(x) + 2;
+        const y = top + rand() * (H - top + 10);
+        const s = (y - top) / (H - top);
+        const len = (5 + s * 18) * k * (0.6 + rand() * 0.8);
+        const shade = Math.min(5, Math.max(0, Math.floor(s * 4 + rand() * 2.6)));
+        bladePath(paths[shade], x, y, len, 0.5 + s * 1.3, (rand() - 0.4) * 0.5);
+      }
+      paths.forEach((p, k) => { g.fillStyle = GREENS[k]; g.fill(p); });
+      // Far-off specks of flowers on the hilltop
+      for (let i = 0; i < W / (small ? 9 : 6); i++) {
+        const x = rand() * W, top = hillY(x);
+        const y = top + 4 + rand() ** 1.6 * (H - top) * 0.5;
+        g.fillStyle = rand() < 0.55 ? "rgba(255,255,250,.9)" : "rgba(226,68,47,.9)";
+        g.beginPath(); g.arc(x, y, 0.8 + rand() * 1.2, 0, Math.PI * 2); g.fill();
+      }
+      return c;
+    };
+
+    const build = () => {
+      const rect = footer.getBoundingClientRect();
+      W = Math.round(rect.width); H = Math.round(rect.height);
+      if (!W || !H) return false;
+      small = W < 700;
+      DPR = Math.min(window.devicePixelRatio || 1, small ? 2 : 1.6);
+      meadow.width = Math.round(W * DPR); meadow.height = Math.round(H * DPR);
+      crest = Math.max(topRow.offsetTop + topRow.offsetHeight + 28, H * 0.4);
+      k = Math.max(0.45, Math.min(1, (H - crest) / 300));
+      const rand = seeded(7);
+
+      // A soft, faded sky that starts as the page's white, so the footer has no hard top edge
+      const pad = parseFloat(getComputedStyle(footer).paddingTop) || 0;
+      const skyEnd = crest + 14, f = Math.min(0.85, (pad * 0.85) / skyEnd);
+      sky = ctx.createLinearGradient(0, 0, 0, skyEnd);
+      sky.addColorStop(0, "#ffffff"); sky.addColorStop(f * 0.45, "#f1f8fe"); sky.addColorStop(f, "#bcdef7");
+      sky.addColorStop(f + (1 - f) * 0.5, "#a9d4f4"); sky.addColorStop(1, "#ddeffb");
+      const skyTop = pad * 0.55;
+      ground = buildGround(rand);
+
+      const sprites = [0, 1, 2, 3].map(() => makeCloud(rand));
+      clouds = Array.from({ length: small ? 4 : 7 }, () => {
+        const d = rand(), sprite = sprites[Math.floor(rand() * sprites.length)];
+        const scale = ((small ? 0.4 : 0.5) + d * 0.55) * Math.min(1, (crest - skyTop) / 260);
+        return {
+          sprite, scale, d,
+          x: rand() * (W + 200) - sprite.width * scale,
+          y: skyTop + (crest - skyTop) * (0.7 - d * 0.55) - sprite.height * scale * 0.5,
+          speed: 5 + d * 13, alpha: 0.72 + d * 0.28,
+        };
+      }).sort((a, b) => a.d - b.d);
+
+      // Grass that moves: a fringe along the ridge (it shows against the sky) and taller blades below
+      const list = [];
+      for (let x = 0; x < W; x += small ? 4 : 3) {
+        list.push({ x: x + rand() * 2, y: hillY(x) + 3 + rand() * 4, len: (9 + rand() * 14) * (0.4 + 0.6 * k), w: 0.9 + rand() * 0.8, c: Math.floor(rand() * 3) });
+      }
+      for (let i = 0, n = Math.round((small ? 450 : 1000) * Math.max(0.55, k)); i < n; i++) {
+        const x = rand() * W, top = hillY(x);
+        const y = top + rand() ** 0.75 * (H - top + 20);
+        const s = (y - top) / (H - top);
+        list.push({ x, y, len: (14 + s * 42) * k * (0.7 + rand() * 0.6), w: (1.1 + s * 2.4) * (0.5 + 0.5 * k), c: Math.min(5, Math.floor(s * 3.5 + rand() * 2.5)) });
+      }
+      list.sort((a, b) => a.y - b.y);
+      const N = list.length;
+      blades = { N, x: new Float32Array(N), y: new Float32Array(N), len: new Float32Array(N), w: new Float32Array(N),
+        c: new Uint8Array(N), a: new Float32Array(N), v: new Float32Array(N), lean: new Float32Array(N), flex: new Float32Array(N) };
+      list.forEach((b, i) => {
+        blades.x[i] = b.x; blades.y[i] = b.y; blades.len[i] = b.len; blades.w[i] = b.w; blades.c[i] = b.c;
+        blades.lean[i] = (rand() - 0.5) * 0.25; blades.flex[i] = 0.5 + Math.min(1, b.len / 50);
+        blades.a[i] = blades.lean[i];
+      });
+
+      // Flowers: red clusters mostly near the ridge, small white daisies through the grass
+      flowers = [];
+      const addFlower = (type, x, y) => {
+        const top = hillY(x), s = Math.max(0, (y - top) / (H - top));
+        const f = { type, x, y, s, len: (16 + s * 46) * k * (0.8 + rand() * 0.4), size: (0.7 + s * 1.6) * (0.55 + 0.45 * k), a: 0, v: 0, lean: (rand() - 0.5) * 0.3, rot: rand() * Math.PI, dots: [] };
+        f.flex = 0.6 + Math.min(1, f.len / 60);
+        if (type === "red") {
+          const reds = ["#e2442f", "#f0603c", "#c92b22", "#ff7a52"];
+          for (let k = 0, n = 6 + Math.floor(rand() * 4); k < n; k++) {
+            const ang = rand() * Math.PI * 2, dist = rand() * 3.2;
+            f.dots.push([Math.cos(ang) * dist, Math.sin(ang) * dist * 0.8 - 1, 1.3 + rand() * 1.2, reds[Math.floor(rand() * reds.length)]]);
+          }
+        }
+        f.a = f.lean;
+        flowers.push(f);
+      };
+      for (let i = 0, n = Math.round((small ? 9 : 18) * Math.max(0.6, k)); i < n; i++) { // red ones grow in clumps
+        const cx = rand() * W, top = hillY(cx);
+        const cy = top + 6 + rand() ** 1.8 * (H - top) * 0.7;
+        const spread = (6 + ((cy - top) / (H - top)) * 22) * k;
+        for (let k = 0, m = 2 + Math.floor(rand() * 4); k < m; k++) {
+          addFlower("red", cx + (rand() - 0.5) * spread * 2, cy + (rand() - 0.5) * spread * 0.5);
+        }
+      }
+      for (let i = 0, n = Math.round((small ? 40 : 90) * Math.max(0.6, k)); i < n; i++) {
+        const x = rand() * W, top = hillY(x);
+        addFlower("white", x, top + 10 + rand() ** 0.8 * (H - top - 10));
+      }
+      flowers.sort((a, b) => a.y - b.y);
+
+      // Draw back to front in a few depth bands; within a band the blades are batched by colour
+      const B = 5;
+      bands = Array.from({ length: B }, () => ({ blades: GREENS.map(() => []), flowers: [] }));
+      const bandOf = (y) => Math.min(B - 1, Math.max(0, Math.floor(((y - crest) / (H - crest)) * B)));
+      for (let i = 0; i < N; i++) bands[bandOf(blades.y[i])].blades[blades.c[i]].push(i);
+      flowers.forEach((f) => bands[bandOf(f.y)].flowers.push(f));
+      return true;
+    };
+
+    // Springs: each blade leans toward the breeze; the cursor pushes it.
+    // Low stiffness and high damping make it swing in slow motion.
+    const R = 110, R2 = R * R;
+    const push = (bx, by, len, a) => {
+      const mx = bx + Math.sin(a) * len * 0.6 - ptr.x, my = by - Math.cos(a) * len * 0.6 - ptr.y;
+      const d2 = mx * mx + my * my;
+      if (d2 > R2) return 0;
+      let f = 1 - Math.sqrt(d2) / R; f *= f;
+      return f * (Math.max(-0.035, Math.min(0.035, ptr.vel * 0.0035)) + (mx > 0 ? 0.006 : -0.006));
+    };
+    const step = () => {
+      const near = ptr.x > -999;
+      for (let i = 0; i < blades.N; i++) {
+        const target = blades.lean[i] + breeze(blades.x[i]) * blades.flex[i];
+        let v = blades.v[i] * 0.93 + (target - blades.a[i]) * 0.018;
+        if (near) v += push(blades.x[i], blades.y[i], blades.len[i], blades.a[i]);
+        blades.v[i] = v;
+        blades.a[i] = Math.max(-1.1, Math.min(1.1, blades.a[i] + v));
+      }
+      flowers.forEach((f) => {
+        const target = f.lean + breeze(f.x) * f.flex;
+        f.v = f.v * 0.94 + (target - f.a) * 0.012 + (near ? push(f.x, f.y, f.len, f.a) * 0.8 : 0);
+        f.a = Math.max(-1, Math.min(1, f.a + f.v));
+      });
+    };
+
+    const drawFlower = (f) => {
+      const tx = f.x + Math.sin(f.a) * f.len, ty = f.y - Math.cos(f.a) * f.len;
+      const cx = f.x + Math.sin(f.a * 0.5) * f.len * 0.55, cy = f.y - Math.cos(f.a * 0.5) * f.len * 0.55;
+      ctx.strokeStyle = STEM; ctx.lineWidth = 0.7 + f.s * 1.2;
+      ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.quadraticCurveTo(cx, cy, tx, ty); ctx.stroke();
+      const z = f.size;
+      if (f.type === "red") {
+        f.dots.forEach(([dx, dy, r, col]) => {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(tx + dx * z, ty + dy * z, r * z, 0, Math.PI * 2); ctx.fill();
+        });
+      } else {
+        const pr = 2.6 * z;
+        ctx.fillStyle = "#fbfbf4";
+        for (let k = 0; k < 5; k++) {
+          const ang = f.rot + f.a + (k * Math.PI * 2) / 5;
+          ctx.beginPath();
+          ctx.ellipse(tx + Math.cos(ang) * pr * 0.85, ty + Math.sin(ang) * pr * 0.55, pr * 0.7, pr * 0.4, ang, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#f2c84b";
+        ctx.beginPath(); ctx.arc(tx, ty, pr * 0.42, 0, Math.PI * 2); ctx.fill();
+      }
+    };
+
+    const draw = () => {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+      clouds.forEach((c) => {
+        ctx.globalAlpha = c.alpha;
+        ctx.drawImage(c.sprite, c.x, c.y, c.sprite.width * c.scale, c.sprite.height * c.scale);
+      });
+      ctx.globalAlpha = 1;
+      ctx.drawImage(ground, 0, 0, W, H);
+      bands.forEach((band) => {
+        band.blades.forEach((ids, k) => {
+          if (!ids.length) return;
+          ctx.fillStyle = GREENS[k];
+          ctx.beginPath();
+          for (const i of ids) bladePath(ctx, blades.x[i], blades.y[i], blades.len[i], blades.w[i], blades.a[i]);
+          ctx.fill();
+        });
+        band.flowers.forEach(drawFlower);
+      });
+    };
+
+    const frame = (now) => {
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now; t += dt;
+      ptr.vel = ptr.lastX === null || ptr.x < -999 ? ptr.vel * 0.9 : ptr.vel * 0.8 + (ptr.x - ptr.lastX) * 0.2;
+      ptr.lastX = ptr.x < -999 ? null : ptr.x;
+      clouds.forEach((c) => {
+        c.x += c.speed * dt;
+        if (c.x > W + 20) c.x = -c.sprite.width * c.scale - Math.random() * 160;
+      });
+      step();
+      draw();
+      raf = requestAnimationFrame(frame);
+    };
+    const start = () => { if (!raf && !reduceMotion) { last = 0; raf = requestAnimationFrame(frame); } };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+
+    const rebuild = () => {
+      if (!build()) return;
+      t = 3; step(); draw(); // first frame, already settled into the breeze
+    };
+    rebuild();
+    let lastW = W, resizeTimer;
+    new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const r = footer.getBoundingClientRect();
+        if (Math.round(r.width) !== lastW || Math.round(r.height) !== H) { lastW = Math.round(r.width); rebuild(); }
+      }, 150);
+    }).observe(footer);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      visible && !document.hidden ? start() : stop();
+    }, { rootMargin: "120px" }).observe(footer);
+    document.addEventListener("visibilitychange", () => (visible && !document.hidden ? start() : stop()));
+
+    footer.addEventListener("pointermove", (e) => {
+      const r = meadow.getBoundingClientRect();
+      ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top;
+    });
+    footer.addEventListener("pointerleave", () => { ptr.x = ptr.y = -9999; });
+  }
+
+  /* The man at the computer in the footer: hover or tap and he waves, then points at the links */
+  const worker = document.querySelector(".worker");
+  if (worker) {
+    const wave = () => worker.classList.add("is-waving");
+    worker.addEventListener("pointerenter", wave);
+    worker.addEventListener("click", wave);
+    worker.addEventListener("animationend", (e) => {
+      if (e.animationName === "wave-arm") worker.classList.remove("is-waving");
+    });
+  }
+
   /* Footer year */
   const year = document.querySelector("[data-year]");
   if (year) year.textContent = new Date().getFullYear();
