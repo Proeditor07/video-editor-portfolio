@@ -645,7 +645,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 
 /* Moods, set by script.js in data-mood:
    curious (default), grin on "Watch my work", confused on the face itself,
-   beam on "Get in touch", nervous on the photo */
+   beam on "Have a Project?", nervous on the photo */
 .mouth, .blush, .qmark, .sweat { opacity: 0; transform: scale(.3); }
 .brow-l { transform: translateY(-6px) rotate(-10deg); }
 .brow-r { transform: translateY(2px) rotate(5deg); }
