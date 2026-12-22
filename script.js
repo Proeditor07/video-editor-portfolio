@@ -48,7 +48,9 @@
      the section afresh each frame (so late-loading images can't throw it off)
      and stops the moment the visitor touches or scrolls the page themselves. */
   let scrollRun = 0;
+  let stopGlide = () => {};
   const scrollToSection = (el) => {
+    stopGlide();
     const root = document.documentElement;
     const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
     const destination = () =>
@@ -77,6 +79,61 @@
     requestAnimationFrame(frame);
     return duration;
   };
+
+  /* Smooth, weighty wheel scrolling (mouse and trackpad), like the Lenis setup on
+     grow-co.net: each wheel step moves a target, and the page glides after it,
+     covering 10% of the gap every 60th of a second, so it eases out and settles
+     softly. The page still scrolls natively underneath, so the scrollbar,
+     keyboard, find-in-page and everything that watches the scroll keep working.
+     Touch scrolling stays native (phones already have momentum), as do wheel
+     gestures over anything that scrolls on its own: the Shorts shelf, the review
+     slider, text boxes, an open video player. */
+  if (!reduceMotion) {
+    const root = document.documentElement;
+    const LAMBDA = 0.1 * 60; // Lenis's lerp 0.1, made frame-rate independent
+    let target = 0, current = 0, gliding = false, last = 0;
+    const maxScroll = () => root.scrollHeight - window.innerHeight;
+    const scrollsItself = (el, dx, dy) => {
+      for (; el && el !== document.body && el !== root; el = el.parentElement) {
+        const cs = getComputedStyle(el);
+        if (dy && /(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+          if ((dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) || (dy < 0 && el.scrollTop > 0)) return true;
+        }
+        if (dx && /(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) return true;
+      }
+      return false;
+    };
+    const finish = () => { gliding = false; root.style.scrollBehavior = ""; };
+    stopGlide = finish;
+    const frame = (now) => {
+      if (!gliding) return;
+      // Someone else moved the page (scrollbar, keys, a link): hand over to them
+      if (Math.abs(window.scrollY - Math.round(current)) > 2) { finish(); return; }
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      target = Math.min(Math.max(target, 0), maxScroll());
+      current += (target - current) * (1 - Math.exp(-LAMBDA * dt));
+      if (Math.abs(target - current) < 0.5) current = target;
+      window.scrollTo(0, current);
+      if (current === target) finish();
+      else requestAnimationFrame(frame);
+    };
+    window.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || e.defaultPrevented || document.querySelector("dialog[open]")) return;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+      const dx = e.deltaX * unit, dy = e.deltaY * unit;
+      if (Math.abs(dx) > Math.abs(dy) || scrollsItself(e.target, dx, dy)) return;
+      e.preventDefault();
+      if (!gliding) {
+        current = target = window.scrollY;
+        gliding = true;
+        last = performance.now();
+        root.style.scrollBehavior = "auto";
+        requestAnimationFrame(frame);
+      }
+      target = Math.min(Math.max(target + dy, 0), maxScroll());
+    }, { passive: false });
+  }
 
   /* In-page links (nav, hero buttons): smooth scroll straight away, every time,
      even when the address already ends in that section's name */
