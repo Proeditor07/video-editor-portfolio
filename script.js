@@ -47,6 +47,29 @@
      linear on phones, so this eases in, glides, and settles gently. It aims at
      the section afresh each frame (so late-loading images can't throw it off)
      and stops the moment the visitor touches or scrolls the page themselves. */
+  /* The curve for section scrolls, cubic-bezier(.42, 0, 0, 1): it picks up
+     gently, travels, then spends its last stretch easing in slow motion, so
+     the page drifts the final few pixels into place instead of stopping dead. */
+  const bezier = (x1, y1, x2, y2) => {
+    const at = (a, b, t) => ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t;
+    const slope = (a, b, t) => 3 * (1 - 3 * b + 3 * a) * t * t + 2 * (3 * b - 6 * a) * t + 3 * a;
+    return (x) => {
+      if (x <= 0 || x >= 1) return Math.min(1, Math.max(0, x));
+      let t = x;
+      for (let i = 0; i < 8; i++) {
+        const d = slope(x1, x2, t);
+        if (Math.abs(d) < 1e-6) break;
+        t -= (at(x1, x2, t) - x) / d;
+      }
+      if (!(t >= 0 && t <= 1) || Math.abs(at(x1, x2, t) - x) > 1e-4) { // fall back to halving
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 30; i++) { t = (lo + hi) / 2; if (at(x1, x2, t) < x) lo = t; else hi = t; }
+      }
+      return at(y1, y2, t);
+    };
+  };
+  const arrive = bezier(0.42, 0, 0, 1);
+
   let scrollRun = 0;
   let stopGlide = () => {};
   const scrollToSection = (el) => {
@@ -59,8 +82,8 @@
     const run = ++scrollRun;
     const start = window.scrollY;
     const distance = Math.abs(destination() - start);
-    const duration = Math.min(1300, Math.max(550, 420 + distance * 0.22));
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const duration = Math.min(2300, Math.max(1300, 1100 + distance * 0.22));
+    const ease = arrive;
     const stop = () => { scrollRun++; };
     const cleanup = () => {
       root.style.scrollBehavior = "";
@@ -206,7 +229,7 @@
 
   /* Recent edits: each row rises in as it scrolls into view, its videos
      a beat apart from left to right */
-  if (!reduceMotion && "IntersectionObserver" in window) {
+  if (workSection && !reduceMotion && "IntersectionObserver" in window) {
     workSection.classList.add("will-reveal");
     const shortItems = [...document.querySelectorAll(".short-item")];
     const rowIo = new IntersectionObserver((entries) => {
@@ -556,6 +579,103 @@
     });
   }
 
+  /* Case studies: as each card scrolls into view its subscriber line draws in
+     (CSS) and its numbers count up on the same slow-arrival curve as the line.
+     The totals above the cards count up from zero when they appear. */
+  const cases = document.querySelector(".cases");
+  if (cases) {
+    const fmt = (v, kind) => {
+      if (kind === "M" || v >= 1e6) return `${(v / 1e6).toFixed(1).replace(/\.0$/, "")}M`;
+      if (kind === "K" || v >= 1e4) { const k = v / 1000; return `${k >= 100 ? Math.round(k) : k.toFixed(1).replace(/\.0$/, "")}K`; }
+      return String(Math.round(v));
+    };
+    const countUp = (el, delay) => {
+      const to = +el.dataset.to, from = +(el.dataset.from || 0), kind = el.dataset.format;
+      const final = fmt(to, kind);
+      if (reduceMotion) { el.textContent = final; return; }
+      el.textContent = fmt(from, kind);
+      const dur = 2200;
+      setTimeout(() => {
+        const t0 = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, (now - t0) / dur);
+          el.textContent = t < 1 ? fmt(from + (to - from) * arrive(t), kind) : final;
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }, delay);
+    };
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      cases.classList.add("will-reveal");
+      const cards = [...cases.querySelectorAll(".case")];
+      // Hide each line behind a dash as long as itself, and park the end dot on the start dot
+      const lines = cards.map((card) => {
+        const line = card.querySelector(".case-line");
+        const dot = card.querySelector(".case-dot-end");
+        const len = line.getTotalLength();
+        line.style.strokeDasharray = `${len} ${len}`;
+        line.style.strokeDashoffset = len;
+        const start = line.getPointAtLength(0);
+        dot.setAttribute("cx", start.x); dot.setAttribute("cy", start.y);
+        return { line, dot, len };
+      });
+      cards.forEach((card, i) => {
+        card.style.setProperty("--d", `${i * 180}ms`);
+        card.querySelectorAll(".case-num[data-from]").forEach((n) => { n.textContent = fmt(+n.dataset.from); });
+      });
+      // Draw a card's line from its start point to its end point, the dot on the tip
+      // and the subscriber number counting up in step with it
+      const drawCard = (card, i) => {
+        const { line, dot, len } = lines[i];
+        const num = card.querySelector(".case-num[data-from]");
+        const from = +num.dataset.from, to = +num.dataset.to;
+        const dur = 2200;
+        card.classList.add("is-drawing");
+        const t0 = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, (now - t0) / dur), e = arrive(t);
+          line.style.strokeDashoffset = len * (1 - e);
+          const pt = line.getPointAtLength(len * e);
+          dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
+          num.textContent = t < 1 ? fmt(from + (to - from) * e) : fmt(to);
+          if (t < 1) requestAnimationFrame(tick);
+          else { card.classList.remove("is-drawing"); card.classList.add("is-drawn"); line.style.strokeDasharray = "none"; }
+        };
+        requestAnimationFrame(tick);
+      };
+      const totals = [...cases.querySelectorAll(".cases-total .case-num")];
+      totals.forEach((n) => { n.textContent = fmt(0, n.dataset.format); });
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          io.unobserve(entry.target);
+          if (entry.target.classList.contains("cases-total")) {
+            totals.forEach((n, i) => countUp(n, i * 150));
+            return;
+          }
+          const card = entry.target, i = cards.indexOf(card);
+          card.classList.add("is-in");
+          setTimeout(() => drawCard(card, i), i * 180 + 350);
+        });
+      }, { threshold: 0.15 });
+      cards.forEach((c) => io.observe(c));
+      io.observe(cases.querySelector(".cases-total"));
+    }
+  }
+
+  /* Brands: the yellow swash draws under the title, then the cards rise in turn */
+  const brands = document.querySelector(".brands");
+  if (brands && !reduceMotion && "IntersectionObserver" in window) {
+    brands.classList.add("will-reveal");
+    brands.querySelectorAll(".brand").forEach((b, i) => b.style.setProperty("--d", `${250 + i * 110}ms`));
+    const bio = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      bio.disconnect();
+      brands.classList.add("is-in");
+    }, { threshold: 0.3 });
+    bio.observe(brands);
+  }
+
   /* Stats: every digit is a reel that rolls up to its value, all at the same time */
   const statsBox = document.querySelector(".stats");
   const statEls = [...document.querySelectorAll("[data-count]")];
@@ -667,6 +787,7 @@
   const WEB3FORMS_KEY = "a6da705f-d522-44d0-90ce-e131da7c1ca7";
   const MY_EMAIL = "hello@adityathosar.com";
   const form = document.getElementById("contact-form");
+  if (form) {
   const errorBox = document.getElementById("form-error");
   const note = document.getElementById("form-note");
   const submitBtn = form.querySelector('button[type="submit"]');
@@ -760,6 +881,7 @@
       e.target.setAttribute("aria-invalid", "false");
     }
   });
+  }
 
   /* Headline eyes: the pupils look toward the cursor (or a tap), wander on touch
      screens, and the outlines "boil" like the hand-drawn cursor */
