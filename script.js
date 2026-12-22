@@ -1167,7 +1167,23 @@
   const worker = document.querySelector(".worker");
   if (worker) {
     let talkTimer;
+    const bubble = worker.querySelector(".w-bubble");
+    // A wrapped paragraph keeps its full max-width, leaving a gap on the right:
+    // shrink the bubble to its widest line so the padding is even all round
+    const fitBubble = () => {
+      if (!bubble) return;
+      bubble.style.width = "";
+      const box = bubble.getBoundingClientRect();
+      const scale = box.width / bubble.offsetWidth || 1; // it's scaled down while hidden
+      const range = document.createRange();
+      range.selectNodeContents(bubble);
+      const widest = Math.max(...[...range.getClientRects()].map((r) => r.width)) / scale;
+      const cs = getComputedStyle(bubble);
+      const extra = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+      bubble.style.width = `${Math.ceil(widest + extra) + 1}px`;
+    };
     const wave = () => {
+      fitBubble();
       worker.classList.add("is-waving", "is-talking");
       clearTimeout(talkTimer);
       talkTimer = setTimeout(() => worker.classList.remove("is-talking"), 4800);
