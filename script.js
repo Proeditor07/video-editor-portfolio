@@ -187,6 +187,59 @@
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
+  /* Nav dot: a small hand-drawn red dot under the link of the section in view.
+     It slides along under the links as the page scrolls, squashing a little
+     as it travels. Desktop nav only; hidden over the hero and the contact form. */
+  {
+    const links = [...nav.querySelectorAll("a:not(.btn)")];
+    const dot = document.createElement("span");
+    dot.className = "nav-dot";
+    dot.setAttribute("aria-hidden", "true");
+    dot.innerHTML = '<svg viewBox="0 0 12 12"><path d="M6.4 1.2c2.5.1 4.6 2.2 4.4 4.9-.2 2.9-2.5 4.8-5.2 4.6C3.1 10.5 1.1 8.4 1.3 5.7 1.4 3.1 3.7 1 6.4 1.2Z"/></svg>';
+    nav.appendChild(dot);
+    // The link marked as the current page wins (Results on the case studies page)
+    const fixed = links.find((a) => a.getAttribute("aria-current") === "page");
+    const targets = links.map((a) => {
+      const hash = a.getAttribute("href").split("#")[1];
+      return hash ? document.getElementById(hash) : null;
+    });
+    let current = null, placed = false;
+    const place = (link) => {
+      const collapsed = getComputedStyle(toggle).display !== "none";
+      if (!link || collapsed) { dot.classList.remove("is-on"); current = null; return; }
+      const x = link.offsetLeft + link.offsetWidth / 2;
+      const y = link.offsetTop + link.offsetHeight + 5;
+      if (link !== current && placed && current && !reduceMotion) {
+        dot.firstChild.animate(
+          [{ transform: "scale(1)" }, { transform: "scale(1.9, .7)" }, { transform: "scale(1)" }],
+          { duration: 620, easing: "cubic-bezier(.65, 0, .35, 1)" }
+        );
+      }
+      dot.style.transform = `translate(${x}px, ${y}px)`;
+      // First placement jumps straight there; after that it glides
+      if (!placed) { dot.getBoundingClientRect(); dot.classList.add("is-ready"); placed = true; }
+      dot.classList.add("is-on");
+      current = link;
+    };
+    const spy = () => {
+      if (fixed) return place(fixed);
+      const line = window.innerHeight * 0.4;
+      let hit = null;
+      targets.forEach((t, i) => {
+        if (!t) return;
+        const r = t.getBoundingClientRect();
+        if (r.top <= line && r.bottom > line) hit = links[i];
+      });
+      place(hit);
+    };
+    let queued = false;
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; spy(); }); } };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", () => { current = null; queue(); });
+    if (document.fonts) document.fonts.ready.then(() => { current = null; spy(); });
+    spy();
+  }
+
   /* Work filters */
   const filters = document.querySelectorAll(".filter");
   const items = document.querySelectorAll(".work-item");

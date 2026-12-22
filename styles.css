@@ -84,7 +84,14 @@ button { font: inherit; color: inherit; }
   width: 36px; height: 36px; border-radius: 50%; background: var(--red); color: var(--paper);
   font-size: .8125rem; font-weight: 800; letter-spacing: 0;
 }
-.site-nav { display: flex; align-items: center; gap: 34px; }
+.site-nav { display: flex; align-items: center; gap: 34px; position: relative; }
+.nav-dot {
+  position: absolute; left: -4px; top: 0; width: 8px; height: 8px; pointer-events: none;
+  opacity: 0; transform-origin: 0 0;
+}
+.nav-dot svg { display: block; width: 8px; height: 8px; fill: var(--red); transform-origin: center; }
+.nav-dot.is-ready { transition: transform .62s cubic-bezier(.65, 0, .35, 1), opacity .3s ease; }
+.nav-dot.is-on { opacity: 1; }
 .site-nav a:not(.btn) { text-decoration: none; font-weight: 600; }
 .site-nav a:not(.btn):hover { color: var(--red); }
 .menu-toggle { display: none; }
@@ -321,6 +328,7 @@ button { font: inherit; color: inherit; }
   .brand-list { grid-template-columns: 1fr; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .nav-dot.is-ready { transition: opacity .3s ease; }
   .brand, .brand-logo { transition: none; }
   .brand:hover, .brand:hover .brand-logo { transform: none; }
 }
@@ -741,6 +749,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
   .site-nav.is-open { display: flex; }
   .site-nav a:not(.btn) { padding: 12px 0; font-size: 1.125rem; }
   .site-nav .btn { margin-top: 8px; }
+  .nav-dot { display: none; }
 
   .hero-grid { grid-template-columns: 1fr; }
   .hero h1 { max-width: 12ch; }
@@ -1061,7 +1070,7 @@ html.custom-cursor input[type="url"], html.custom-cursor textarea { cursor: text
 .cs-visit { display: inline-flex; align-items: center; gap: 8px; }
 .cs-visit svg { color: var(--red); }
 
-.cs-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: clamp(28px, 4vw, 40px) 0 0; }
+.cs-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: clamp(28px, 4vw, 40px) 0 0; }
 .cs-stats > div { padding: 20px 22px; border-radius: 22px; background: var(--mist); }
 .cs-stats dt { color: var(--slate); font-size: .9375rem; font-weight: 600; }
 .cs-stats dd { margin: 8px 0 0; font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
@@ -1070,12 +1079,6 @@ html.custom-cursor input[type="url"], html.custom-cursor textarea { cursor: text
 .cs-chart { margin: 20px 0 0; padding: clamp(18px, 3vw, 28px); border: 1.5px solid var(--line); border-radius: var(--r-panel); }
 .cs-chart-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .cs-chart figcaption { color: var(--slate); font-weight: 600; }
-.cs-toggle { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--mist); }
-.cs-toggle button {
-  padding: 8px 16px; border: 0; border-radius: 999px; background: none; color: var(--slate);
-  font: 700 .9375rem var(--font); cursor: pointer; transition: background .25s ease, color .25s ease, box-shadow .25s ease;
-}
-.cs-toggle button.is-active { background: var(--paper); color: var(--ink); box-shadow: 0 2px 8px rgba(22, 26, 46, .12); }
 .cs-plot { position: relative; margin-top: 18px; height: clamp(240px, 32vw, 340px); border-radius: 12px; touch-action: pan-y; }
 .cs-plot:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
 .cs-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -1084,13 +1087,9 @@ html.custom-cursor input[type="url"], html.custom-cursor textarea { cursor: text
 .cs-line { fill: none; stroke: var(--green); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .cs-mile line { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 6; opacity: .5; }
 .cs-mile text { fill: var(--ink); font: 800 12px var(--font); }
-.cs-bar { fill: #9fd8b8; }
-.cs-bar.is-best { fill: var(--green); }
-.cs-best-label { fill: #137a45; font: 800 12px var(--font); }
 .cs-cross { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0; transition: opacity .15s; }
 .cs-hover { fill: var(--green); stroke: var(--paper); stroke-width: 3; opacity: 0; transition: opacity .15s; }
 .cs-plot.is-hovering .cs-cross, .cs-plot.is-hovering .cs-hover { opacity: 1; }
-.cs-bar.is-hot { fill: #137a45; }
 .cs-tip {
   position: absolute; top: 0; left: 0; z-index: 2; padding: 8px 12px; border-radius: 12px; background: var(--ink); color: #fff;
   font-size: .875rem; line-height: 1.35; white-space: nowrap; pointer-events: none;
@@ -1124,9 +1123,7 @@ html.custom-cursor input[type="url"], html.custom-cursor textarea { cursor: text
   .cs-stats { gap: 10px; }
   .cs-stats > div { padding: 16px; }
   .cs-visit { width: 100%; justify-content: center; }
-  .cs-toggle { width: 100%; }
-  .cs-toggle button { flex: 1; padding: 8px 10px; }
-}
+    }
 @media (prefers-reduced-motion: reduce) {
   .cs-armed .cs-rise { opacity: 1; transform: none; transition: none; }
 }

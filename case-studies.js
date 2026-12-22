@@ -1,6 +1,6 @@
 /* Case studies page: interactive growth charts and scroll-in motion.
    Each chart reads the channel's monthly numbers (public YouTube data in #cs-data)
-   and shows either subscribers (a green line) or views per month (green bars).
+   and draws subscribers as a green line.
    Hover, tap or use the arrow keys to read any month. */
 (() => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -37,32 +37,23 @@
     const rows = data[fig.dataset.channel];
     const plot = fig.querySelector(".cs-plot");
     const tip = fig.querySelector(".cs-tip");
-    const buttons = [...fig.querySelectorAll(".cs-toggle button")];
     // Subscribers: one point per month start, plus today
     const subs = rows.map((r) => ({ label: r === rows[rows.length - 1] ? "Today" : monthName(r[0]), value: r[1] }));
-    // Views per month: the gain between month starts (the unfinished current month is left out)
-    const views = [];
-    for (let i = 0; i + 1 < rows.length; i++) {
-      if (rows[i + 1][0].slice(8) !== "01") break;
-      views.push({ label: monthName(rows[i][0]), value: rows[i + 1][2] - rows[i][2] });
-    }
-    let mode = "subs", seen = false, svg = null, pos = [], active = -1;
+    let seen = false, svg = null, pos = [], active = -1;
 
     const draw = (animate) => {
       const W = plot.clientWidth, H = plot.clientHeight;
       if (!W || !H) return;
       const small = W < 520;
       const pad = { l: small ? 40 : 52, r: small ? 8 : 14, t: 26, b: 30 };
-      const series = mode === "subs" ? subs : views;
+      const series = subs;
       const vals = series.map((p) => p.value);
-      let lo = mode === "subs" ? Math.min(...vals) : 0, hi = Math.max(...vals);
+      let lo = Math.min(...vals), hi = Math.max(...vals);
       const step = niceStep(hi - lo || hi, small ? 3 : 4);
       lo = Math.floor(lo / step) * step;
       hi = Math.ceil((hi * 1.04) / step) * step;
       const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
-      const X = mode === "subs"
-        ? (i) => pad.l + (iw * i) / (series.length - 1)
-        : (i) => pad.l + (iw * (i + 0.5)) / series.length;
+      const X = (i) => pad.l + (iw * i) / (series.length - 1);
       const Y = (v) => pad.t + ih * (1 - (v - lo) / (hi - lo));
 
       if (svg) svg.remove();
@@ -79,12 +70,12 @@
       series.forEach((p, i) => {
         if (i % every && i !== series.length - 1) return;
         if (i !== series.length - 1 && series.length - 1 - i < every * 0.6) return;
-        const anchor = i === 0 && mode === "subs" ? "start" : i === series.length - 1 && mode === "subs" ? "end" : "middle";
+        const anchor = i === 0 ? "start" : i === series.length - 1 ? "end" : "middle";
         el("text", { x: X(i), y: H - 8, "text-anchor": anchor }, axis).textContent = p.label;
       });
 
       const dur = animate && !reduceMotion ? 1600 : 0;
-      if (mode === "subs") {
+      {
         if (100000 > lo && 100000 < hi) { // the 100K milestone
           const mile = el("g", { class: "cs-mile" }, svg);
           el("line", { x1: pad.l, x2: W - pad.r, y1: Y(100000), y2: Y(100000) }, mile);
@@ -114,25 +105,9 @@
           end.style.transformBox = "fill-box"; end.style.transformOrigin = "center";
         }
         pos = pts.map((p) => p[0]);
-      } else {
-        const bw = Math.max(2, (iw / series.length) * 0.62);
-        const best = vals.indexOf(Math.max(...vals));
-        series.forEach((p, i) => {
-          const y = Y(p.value);
-          const bar = el("rect", { x: X(i) - bw / 2, y, width: bw, height: pad.t + ih - y, rx: Math.min(4, bw / 2), class: `cs-bar${i === best ? " is-best" : ""}` }, svg);
-          if (dur) {
-            bar.style.transformBox = "fill-box"; bar.style.transformOrigin = "bottom";
-            bar.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
-              { duration: 700, delay: (i / series.length) * 700, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
-          }
-        });
-        const left = X(best) > W * 0.75;
-        el("text", { x: X(best) + (left ? -bw : bw), y: Y(vals[best]) - 8, class: "cs-best-label", "text-anchor": left ? "end" : "start" }, svg)
-          .textContent = `Best month: ${fmt(vals[best])}`;
-        pos = series.map((_, i) => X(i));
       }
       el("line", { class: "cs-cross", x1: 0, x2: 0, y1: pad.t, y2: pad.t + ih }, svg);
-      if (mode === "subs") el("circle", { class: "cs-hover", r: 6, cx: -20, cy: -20 }, svg);
+      el("circle", { class: "cs-hover", r: 6, cx: -20, cy: -20 }, svg);
       fig._series = series; fig._Y = Y;
       if (active >= 0) show(Math.min(active, series.length - 1));
     };
@@ -143,15 +118,14 @@
       const x = pos[i], y = fig._Y(p.value);
       const cross = svg.querySelector(".cs-cross"), dot = svg.querySelector(".cs-hover:last-of-type");
       cross.setAttribute("x1", x); cross.setAttribute("x2", x);
-      if (mode === "subs") { dot.setAttribute("cx", x); dot.setAttribute("cy", y); }
-      svg.querySelectorAll(".cs-bar").forEach((b, j) => b.classList.toggle("is-hot", j === i));
-      tip.innerHTML = `<strong>${fmt(p.value)}</strong>${mode === "subs" ? "subscribers" : "views"}, ${p.label}`;
+      dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+      tip.innerHTML = `<strong>${fmt(p.value)}</strong>subscribers, ${p.label}`;
       const W = plot.clientWidth, tw = tip.offsetWidth;
       tip.style.left = `${Math.min(W - tw / 2, Math.max(tw / 2, x))}px`;
       tip.style.top = `${Math.max(y, 40)}px`;
       plot.classList.add("is-hovering");
     };
-    const hide = () => { active = -1; plot.classList.remove("is-hovering"); svg && svg.querySelectorAll(".cs-bar.is-hot").forEach((b) => b.classList.remove("is-hot")); };
+    const hide = () => { active = -1; plot.classList.remove("is-hovering"); };
     const nearest = (clientX) => {
       const x = clientX - plot.getBoundingClientRect().left;
       let best = 0;
@@ -169,14 +143,6 @@
       const cur = active < 0 ? last : active;
       show(e.key === "Home" ? 0 : e.key === "End" ? last : Math.min(last, Math.max(0, cur + (e.key === "ArrowRight" ? 1 : -1))));
     });
-
-    buttons.forEach((btn) => btn.addEventListener("click", () => {
-      if (btn.dataset.mode === mode) return;
-      mode = btn.dataset.mode;
-      buttons.forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
-      hide();
-      draw(true);
-    }));
 
     // Draw once it scrolls into view (animated), and again whenever it resizes
     let lastW = 0;
@@ -196,7 +162,7 @@
 
   // Blocks rise in as they scroll into view
   if (!reduceMotion && "IntersectionObserver" in window) {
-    const blocks = document.querySelectorAll(".cs-head, .cs-stats > div, .cs-chart, .cs-story > div, .cs-videos");
+    const blocks = document.querySelectorAll(".cs-head, .cs-stats > div, .cs-chart, .cs-story > div");
     document.body.classList.add("cs-armed");
     blocks.forEach((b) => {
       b.classList.add("cs-rise");
