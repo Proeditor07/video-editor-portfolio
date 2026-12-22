@@ -1163,10 +1163,15 @@
     footer.addEventListener("pointerleave", () => { ptr.x = ptr.y = -9999; });
   }
 
-  /* The man at the computer in the footer: hover or tap and he waves, then points at the links */
+  /* The man at the computer in the footer: hover or tap and he waves and says a line */
   const worker = document.querySelector(".worker");
   if (worker) {
-    const wave = () => worker.classList.add("is-waving");
+    let talkTimer;
+    const wave = () => {
+      worker.classList.add("is-waving", "is-talking");
+      clearTimeout(talkTimer);
+      talkTimer = setTimeout(() => worker.classList.remove("is-talking"), 4800);
+    };
     worker.addEventListener("pointerenter", wave);
     worker.addEventListener("click", wave);
     worker.addEventListener("animationend", (e) => {
